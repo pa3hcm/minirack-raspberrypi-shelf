@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2026 Ernest Neijenhuis
+# SPDX-License-Identifier: CC-BY-NC-4.0
+# Run on each Pi:
+#   cp hosts/<this-pi>.env host.env
+#   docker compose up -d --build
+# Host setup (I2C on, i2c-dev loaded) is in ../README.md.
+services:
+  oled-status:
+    build: .
+    image: oled-status:latest
+    container_name: oled-status
+    restart: unless-stopped
+    network_mode: host            # hostname, IP, interfaces and 127.0.0.1 services are the Pi's own
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on: [docker-proxy]
+    devices:
+      - /dev/i2c-1
+      - /dev/gpiochip0            # Pi 4, and Pi 5 on kernel >= 6.6.45
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro
+    env_file: [host.env]          # per-Pi checks, from hosts/
+    environment:
+      DOCKER_HOST: tcp://127.0.0.1:2375
+      TZ: Europe/Amsterdam
+      BUTTON_GPIO: 26             # pin 37; empty to disable the button
+      PAGE_SECONDS: 5             # rotate pages without a button press
+      SCREEN_TIMEOUT: 120         # blank 2 minutes after the last press or wake-up
+      NIGHT_HOURS: "22-7"
+
+  # Read-only view of the Docker API: only container list + version, no POST.
+  # Pin this to a release tag you have checked.
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    container_name: oled-status-docker-proxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      POST: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "127.0.0.1:2375:2375"
