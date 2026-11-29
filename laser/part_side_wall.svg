@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="157.15mm" height="38.16mm" viewBox="0 0 157.15 38.16">
+<title>side_wall</title>
+<rect x="0" y="0" width="157.15" height="38.16" fill="none" stroke="#0000ff" stroke-width="0.1" id="sheet-outline-DO-NOT-CUT"/>
+<g id="cut" fill="none" stroke="#ff0000" stroke-width="0.1">
+<path d="M59.150,29.160 L102.000,29.160 L102.000,33.160 L132.150,33.160 L132.150,29.160 L152.150,29.160 L152.150,17.016 L9.000,5.003 L9.000,16.010 L5.000,16.010 L5.000,26.160 L9.000,26.160 L9.000,29.160 L29.000,29.160 L29.000,33.160 L59.150,33.160 Z"/>
+</g></svg>

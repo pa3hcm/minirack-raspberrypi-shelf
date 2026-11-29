@@ -1,0 +1,684 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' viewBox='0 0 1600 1000'>
+<rect width='1600' height='1000' fill='#ffffff'/>
+<text x='40' y='52' font-size='22' font-weight='700' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>minirack-raspberrypi-shelf — wiring</text>
+<text x='40' y='76' font-size='14' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>Pi powered through the GPIO header from the rack 5 V PSU · OLED and buttons on the front panel</text>
+<rect x='610' y='142' width='300' height='516' rx='8' fill='#1f5131' stroke='#0f2a19' stroke-width='1.5'/>
+<text x='760' y='124' font-size='15' text-anchor='middle' font-weight='600' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>Raspberry Pi 4 / 5 — 40-pin GPIO header</text>
+<rect x='734' y='160' width='52' height='486' rx='3' fill='#111' stroke='#000' stroke-width='1'/>
+<rect x='743' y='171' width='10' height='10' fill='#f28e00' stroke='#ffffff' stroke-width='1.5'/>
+<text x='726' y='180' font-size='11' text-anchor='end' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>1</text>
+<text x='702' y='180' font-size='11' text-anchor='end' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>3V3</text>
+<circle cx='772' cy='176' r='5' fill='#d62728' stroke='#ffffff' stroke-width='1.5'/>
+<text x='794' y='180' font-size='11' text-anchor='start' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>2</text>
+<text x='818' y='180' font-size='11' text-anchor='start' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>5V</text>
+<circle cx='748' cy='200' r='5' fill='#1f6fd1' stroke='#ffffff' stroke-width='1.5'/>
+<text x='726' y='204' font-size='11' text-anchor='end' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>3</text>
+<text x='702' y='204' font-size='11' text-anchor='end' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO2 SDA</text>
+<circle cx='772' cy='200' r='5' fill='#d62728' stroke='#ffffff' stroke-width='1.5'/>
+<text x='794' y='204' font-size='11' text-anchor='start' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>4</text>
+<text x='818' y='204' font-size='11' text-anchor='start' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>5V</text>
+<circle cx='748' cy='224' r='5' fill='#b8a000' stroke='#ffffff' stroke-width='1.5'/>
+<text x='726' y='228' font-size='11' text-anchor='end' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>5</text>
+<text x='702' y='228' font-size='11' text-anchor='end' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO3 SCL</text>
+<circle cx='772' cy='224' r='5' fill='#222222' stroke='#ffffff' stroke-width='1.5'/>
+<text x='794' y='228' font-size='11' text-anchor='start' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>6</text>
+<text x='818' y='228' font-size='11' text-anchor='start' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GND</text>
+<circle cx='748' cy='248' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='726' y='252' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>7</text>
+<text x='702' y='252' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO4</text>
+<circle cx='772' cy='248' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='252' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>8</text>
+<text x='818' y='252' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO14 TXD</text>
+<circle cx='748' cy='272' r='5' fill='#222222' stroke='#ffffff' stroke-width='1.5'/>
+<text x='726' y='276' font-size='11' text-anchor='end' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>9</text>
+<text x='702' y='276' font-size='11' text-anchor='end' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GND</text>
+<circle cx='772' cy='272' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='276' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>10</text>
+<text x='818' y='276' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO15 RXD</text>
+<circle cx='748' cy='296' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='726' y='300' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>11</text>
+<text x='702' y='300' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO17</text>
+<circle cx='772' cy='296' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='300' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>12</text>
+<text x='818' y='300' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO18</text>
+<circle cx='748' cy='320' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='726' y='324' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>13</text>
+<text x='702' y='324' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO27</text>
+<circle cx='772' cy='320' r='5' fill='#222222' stroke='#ffffff' stroke-width='1.5'/>
+<text x='794' y='324' font-size='11' text-anchor='start' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>14</text>
+<text x='818' y='324' font-size='11' text-anchor='start' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GND</text>
+<circle cx='748' cy='344' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='726' y='348' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>15</text>
+<text x='702' y='348' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO22</text>
+<circle cx='772' cy='344' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='348' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>16</text>
+<text x='818' y='348' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO23</text>
+<circle cx='748' cy='368' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='726' y='372' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>17</text>
+<text x='702' y='372' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>3V3</text>
+<circle cx='772' cy='368' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='372' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>18</text>
+<text x='818' y='372' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO24</text>
+<circle cx='748' cy='392' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='726' y='396' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>19</text>
+<text x='702' y='396' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO10</text>
+<circle cx='772' cy='392' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='396' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>20</text>
+<text x='818' y='396' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GND</text>
+<circle cx='748' cy='416' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='726' y='420' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>21</text>
+<text x='702' y='420' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO9</text>
+<circle cx='772' cy='416' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='420' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>22</text>
+<text x='818' y='420' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO25</text>
+<circle cx='748' cy='440' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='726' y='444' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>23</text>
+<text x='702' y='444' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO11</text>
+<circle cx='772' cy='440' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='444' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>24</text>
+<text x='818' y='444' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO8</text>
+<circle cx='748' cy='464' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='726' y='468' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>25</text>
+<text x='702' y='468' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GND</text>
+<circle cx='772' cy='464' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='468' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>26</text>
+<text x='818' y='468' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO7</text>
+<circle cx='748' cy='488' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='726' y='492' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>27</text>
+<text x='702' y='492' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>ID_SD</text>
+<circle cx='772' cy='488' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='492' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>28</text>
+<text x='818' y='492' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>ID_SC</text>
+<circle cx='748' cy='512' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='726' y='516' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>29</text>
+<text x='702' y='516' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO5</text>
+<circle cx='772' cy='512' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='516' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>30</text>
+<text x='818' y='516' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GND</text>
+<circle cx='748' cy='536' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='726' y='540' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>31</text>
+<text x='702' y='540' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO6</text>
+<circle cx='772' cy='536' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='540' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>32</text>
+<text x='818' y='540' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO12</text>
+<circle cx='748' cy='560' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='726' y='564' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>33</text>
+<text x='702' y='564' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO13</text>
+<circle cx='772' cy='560' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='564' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>34</text>
+<text x='818' y='564' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GND</text>
+<circle cx='748' cy='584' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='726' y='588' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>35</text>
+<text x='702' y='588' font-size='11' text-anchor='end' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO19</text>
+<circle cx='772' cy='584' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='588' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>36</text>
+<text x='818' y='588' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO16</text>
+<circle cx='748' cy='608' r='5' fill='#8e44ad' stroke='#ffffff' stroke-width='1.5'/>
+<text x='726' y='612' font-size='11' text-anchor='end' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>37</text>
+<text x='702' y='612' font-size='11' text-anchor='end' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO26</text>
+<circle cx='772' cy='608' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='612' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>38</text>
+<text x='818' y='612' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO20</text>
+<circle cx='748' cy='632' r='5' fill='#222222' stroke='#ffffff' stroke-width='1.5'/>
+<text x='726' y='636' font-size='11' text-anchor='end' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>39</text>
+<text x='702' y='636' font-size='11' text-anchor='end' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GND</text>
+<circle cx='772' cy='632' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='794' y='636' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>40</text>
+<text x='818' y='636' font-size='11' text-anchor='start' font-weight='400' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GPIO21</text>
+<rect x='60' y='110' width='16' height='850' rx='2' fill='#e8dcc4' stroke='#b9a57c' stroke-width='1'/>
+<text transform='rotate(-90 52 535)' x='52' y='535' font-size='13' text-anchor='middle' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>front panel</text>
+<rect x='96' y='150' width='234' height='150' rx='6' fill='#1d3a6e' stroke='#0c1d3a' stroke-width='1.5'/>
+<rect x='112' y='202' width='150' height='40' rx='2' fill='#05070a' stroke='#333' stroke-width='1'/>
+<text x='187' y='227' font-size='13' text-anchor='middle' font-weight='400' fill='#6fd0ff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>128x32</text>
+<text x='110' y='174' font-size='13' text-anchor='start' font-weight='600' fill='#ffffff' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>OLED 0.91" SSD1306 I2C</text>
+<text x='110' y='190' font-size='11' text-anchor='start' font-weight='400' fill='#c8d6ee' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>address 0x3C</text>
+<text x='110' y='284' font-size='11' text-anchor='start' font-weight='400' fill='#c8d6ee' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>pin order varies: check the silkscreen</text>
+<circle cx='318' cy='180' r='4.5' fill='#d9b44a' stroke='#7a5d12' stroke-width='1'/>
+<text x='308' y='184.5' font-size='12' text-anchor='end' font-weight='400' fill='#f4f4f4' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GND</text>
+<circle cx='318' cy='210' r='4.5' fill='#d9b44a' stroke='#7a5d12' stroke-width='1'/>
+<text x='308' y='214.5' font-size='12' text-anchor='end' font-weight='400' fill='#f4f4f4' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>VCC</text>
+<circle cx='318' cy='240' r='4.5' fill='#d9b44a' stroke='#7a5d12' stroke-width='1'/>
+<text x='308' y='244.5' font-size='12' text-anchor='end' font-weight='400' fill='#f4f4f4' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>SCL</text>
+<circle cx='318' cy='270' r='4.5' fill='#d9b44a' stroke='#7a5d12' stroke-width='1'/>
+<text x='308' y='274.5' font-size='12' text-anchor='end' font-weight='400' fill='#f4f4f4' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>SDA</text>
+<rect x='96' y='690' width='234' height='100' rx='6' fill='#3a3a3a' stroke='#111' stroke-width='1.5'/>
+<circle cx='146' cy='740' r='26' fill='#2f6fd1' stroke='#173d7a' stroke-width='2'/>
+<text x='188' y='716' font-size='13' text-anchor='start' font-weight='600' fill='#fff' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>blue button</text>
+<text x='188' y='732' font-size='11' text-anchor='start' font-weight='400' fill='#ddd' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>TC-MT250ABL · display</text>
+<circle cx='318' cy='754' r='4.5' fill='#d9b44a' stroke='#7a5d12' stroke-width='1'/>
+<text x='308' y='758.5' font-size='12' text-anchor='end' font-weight='400' fill='#f4f4f4' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>1</text>
+<circle cx='318' cy='776' r='4.5' fill='#d9b44a' stroke='#7a5d12' stroke-width='1'/>
+<text x='308' y='780.5' font-size='12' text-anchor='end' font-weight='400' fill='#f4f4f4' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>2</text>
+<rect x='1010' y='130' width='370' height='310' rx='4' fill='#e9d8a6' stroke='#9b844a' stroke-width='1.5'/>
+<circle cx='1022' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1022' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1038' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1054' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1070' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1086' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1102' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1118' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1134' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1150' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1166' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1182' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1198' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1214' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1230' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1246' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1262' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1278' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1294' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1310' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1326' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1342' cy='430' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='142' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='158' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='174' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='190' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='206' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='222' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='238' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='254' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='270' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='286' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='302' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='318' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='334' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='350' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='366' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='382' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='398' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='414' r='1.6' fill='#b59f62'/>
+<circle cx='1358' cy='430' r='1.6' fill='#b59f62'/>
+<text x='1022' y='118' font-size='15' text-anchor='start' font-weight='600' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>5 V input board (perfboard)</text>
+<circle cx='1024' cy='176' r='4.5' fill='#d9b44a' stroke='#7a5d12' stroke-width='1'/>
+<circle cx='1024' cy='200' r='4.5' fill='#d9b44a' stroke='#7a5d12' stroke-width='1'/>
+<circle cx='1024' cy='224' r='4.5' fill='#d9b44a' stroke='#7a5d12' stroke-width='1'/>
+<circle cx='1024' cy='320' r='4.5' fill='#d9b44a' stroke='#7a5d12' stroke-width='1'/>
+<rect x='1078' y='296' width='44' height='30' rx='4' fill='#2b4c8c' stroke='#14284d' stroke-width='1.3'/>
+<text x='1100' y='315' font-size='14' text-anchor='middle' font-weight='700' fill='#fff' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>+</text>
+<polygon points='1228,326 1252,326 1240,304' fill='#333'/>
+<path d='M1228,298 L1252,298 M1228,298 L1224,293 M1252,298 L1256,303' stroke='#333' stroke-width='2.5' fill='none'/>
+<rect x='1338' y='236' width='32' height='190' rx='3' fill='#2f8f4e' stroke='#155e2c' stroke-width='1.5'/>
+<circle cx='1354' cy='262' r='9' fill='#c9c9c9' stroke='#555' stroke-width='1.5'/>
+<path d='M1348,262 L1360,262' stroke='#555' stroke-width='2'/>
+<circle cx='1354' cy='400' r='9' fill='#c9c9c9' stroke='#555' stroke-width='1.5'/>
+<path d='M1348,400 L1360,400' stroke='#555' stroke-width='2'/>
+<rect x='1430' y='150' width='14' height='320' rx='2' fill='#e8dcc4' stroke='#b9a57c' stroke-width='1'/>
+<rect x='96' y='850' width='234' height='100' rx='6' fill='#3a3a3a' stroke='#111' stroke-width='1.5'/>
+<circle cx='146' cy='900' r='26' fill='#c0392b' stroke='#7b1e15' stroke-width='2'/>
+<text x='188' y='876' font-size='13' text-anchor='start' font-weight='600' fill='#fff' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>red button</text>
+<text x='188' y='892' font-size='11' text-anchor='start' font-weight='400' fill='#ddd' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>TC-MT250ART · reset</text>
+<circle cx='318' cy='914' r='4.5' fill='#d9b44a' stroke='#7a5d12' stroke-width='1'/>
+<text x='308' y='918.5' font-size='12' text-anchor='end' font-weight='400' fill='#f4f4f4' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>1</text>
+<circle cx='318' cy='936' r='4.5' fill='#d9b44a' stroke='#7a5d12' stroke-width='1'/>
+<text x='308' y='940.5' font-size='12' text-anchor='end' font-weight='400' fill='#f4f4f4' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>2</text>
+<rect x='610' y='820' width='300' height='130' rx='8' fill='#1f5131' stroke='#0f2a19' stroke-width='1.5'/>
+<text x='624' y='842' font-size='13' text-anchor='start' font-weight='600' fill='#fff' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>J2 on the Pi board (not the GPIO header)</text>
+<circle cx='634' cy='870' r='5' fill='#d9b44a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='648' y='874' font-size='11' text-anchor='start' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>RUN</text>
+<circle cx='634' cy='894' r='5' fill='#d9b44a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='648' y='898' font-size='11' text-anchor='start' font-weight='600' fill='#ffffff' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GND</text>
+<circle cx='634' cy='918' r='5' fill='#8a8a8a' stroke='#d9b44a' stroke-width='1.5'/>
+<text x='648' y='922' font-size='11' text-anchor='start' font-weight='600' fill='#9bb3a3' font-family='IBM Plex Mono, Menlo, Consolas, monospace'>GLOBAL_EN</text>
+<text x='780' y='874' font-size='11' text-anchor='start' font-weight='400' fill='#c8e0cf' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>Pi 4: J2, 3 pins below</text>
+<text x='780' y='890' font-size='11' text-anchor='start' font-weight='400' fill='#c8e0cf' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>the Raspberry Pi logo.</text>
+<text x='780' y='910' font-size='11' text-anchor='start' font-weight='400' fill='#c8e0cf' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>Pi 5: J2 = 2 pads next to</text>
+<text x='780' y='926' font-size='11' text-anchor='start' font-weight='400' fill='#c8e0cf' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>USB-C (power button).</text>
+<text x='780' y='942' font-size='11' text-anchor='start' font-weight='400' fill='#c8e0cf' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>GLOBAL_EN: leave free.</text>
+<path d='M318,210 L470,210 L470,176 L610,176' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M318,210 L470,210 L470,176 L610,176' fill='none' stroke='#f28e00' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M318,270 L500,270 L500,200 L610,200' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M318,270 L500,270 L500,200 L610,200' fill='none' stroke='#1f6fd1' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M318,240 L530,240 L530,224 L610,224' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M318,240 L530,240 L530,224 L610,224' fill='none' stroke='#b8a000' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M318,180 L440,180 L440,272 L610,272' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M318,180 L440,180 L440,272 L610,272' fill='none' stroke='#222222' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M318,754 L500,754 L500,608 L610,608' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M318,754 L500,754 L500,608 L610,608' fill='none' stroke='#8e44ad' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M318,776 L530,776 L530,632 L610,632' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M318,776 L530,776 L530,632 L610,632' fill='none' stroke='#222222' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M1024,176 L1070,176 L1070,262' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M1024,176 L1070,176 L1070,262' fill='none' stroke='#d62728' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M1024,200 L1070,200' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M1024,200 L1070,200' fill='none' stroke='#d62728' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M1070,262 L1340,262' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M1070,262 L1340,262' fill='none' stroke='#d62728' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M1024,224 L1050,224 L1050,400' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M1024,224 L1050,224 L1050,400' fill='none' stroke='#222222' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M1024,320 L1050,320' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M1024,320 L1050,320' fill='none' stroke='#222222' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M1050,400 L1340,400' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M1050,400 L1340,400' fill='none' stroke='#222222' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M1100,262 L1100,296' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M1100,262 L1100,296' fill='none' stroke='#d62728' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M1100,326 L1100,400' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M1100,326 L1100,400' fill='none' stroke='#222222' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M1240,262 L1240,298' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M1240,262 L1240,298' fill='none' stroke='#d62728' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M1240,326 L1240,400' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M1240,326 L1240,400' fill='none' stroke='#222222' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M1340,262 L1345,262' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M1340,262 L1345,262' fill='none' stroke='#d62728' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M1340,400 L1345,400' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M1340,400 L1345,400' fill='none' stroke='#222222' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M1363,262 L1530,262' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M1363,262 L1530,262' fill='none' stroke='#d62728' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M1363,400 L1530,400' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M1363,400 L1530,400' fill='none' stroke='#222222' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M910,176 L1024,176' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M910,176 L1024,176' fill='none' stroke='#d62728' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M910,200 L1024,200' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M910,200 L1024,200' fill='none' stroke='#d62728' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M910,224 L1024,224' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M910,224 L1024,224' fill='none' stroke='#222222' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M910,320 L1024,320' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M910,320 L1024,320' fill='none' stroke='#222222' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M318,914 L470,914 L470,870 L610,870' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M318,914 L470,914 L470,870 L610,870' fill='none' stroke='#8b1a1a' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M318,936 L500,936 L500,894 L610,894' fill='none' stroke='#ffffff' stroke-width='9' stroke-linejoin='round'/><path d='M318,936 L500,936 L500,894 L610,894' fill='none' stroke='#222222' stroke-width='3.2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='610' cy='176' r='5' fill='#f28e00' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='610' cy='200' r='5' fill='#1f6fd1' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='610' cy='224' r='5' fill='#b8a000' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='610' cy='272' r='5' fill='#222222' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='610' cy='608' r='5' fill='#8e44ad' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='610' cy='632' r='5' fill='#222222' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='1070' cy='200' r='5' fill='#d62728' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='1050' cy='320' r='5' fill='#222222' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='1100' cy='262' r='5' fill='#d62728' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='1100' cy='400' r='5' fill='#222222' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='1240' cy='262' r='5' fill='#d62728' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='1240' cy='400' r='5' fill='#222222' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='610' cy='870' r='5' fill='#8b1a1a' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='610' cy='894' r='5' fill='#222222' stroke='#ffffff' stroke-width='1.5'/>
+<text x='760' y='678' font-size='12' text-anchor='middle' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>top view · pin 1 = square pad, at the end away from the USB/Ethernet ports</text>
+<text x='760' y='694' font-size='12' text-anchor='middle' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>odd pins: inner row · even pins: outer row (board edge)</text>
+<text x='400' y='330' font-size='12' text-anchor='middle' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>1×5 Dupont housing on pins 1–9 (pin 7 empty)</text>
+<text x='400' y='816' font-size='12' text-anchor='middle' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>1×2 Dupont housing on pins 37 + 39</text>
+<text x='1130' y='307' font-size='12' text-anchor='start' font-weight='600' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>C1</text>
+<text x='1130' y='322' font-size='11' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>1000 µF 10 V</text>
+<text x='1262' y='307' font-size='12' text-anchor='start' font-weight='600' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>D1 TVS</text>
+<text x='1262' y='322' font-size='11' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>P6KE6.8A</text>
+<text x='1262' y='337' font-size='11' text-anchor='start' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>band → +5 V</text>
+<text x='1380' y='462' font-size='12' text-anchor='end' font-weight='600' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>J1  2-pin screw terminal, 5.08 mm</text>
+<text x='1534' y='266' font-size='13' text-anchor='start' font-weight='600' fill='#d62728' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>+5 V</text>
+<text x='1534' y='404' font-size='13' text-anchor='start' font-weight='600' fill='#222222' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>0 V</text>
+<text x='1437' y='140' font-size='12' text-anchor='middle' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>rear panel</text>
+<text x='1500' y='300' font-size='12' text-anchor='middle' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>from the</text>
+<text x='1500' y='316' font-size='12' text-anchor='middle' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>rack 5 V PSU</text>
+<text x='1500' y='332' font-size='12' text-anchor='middle' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>0.75 mm²</text>
+<text x='1010' y='488' font-size='12' text-anchor='start' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>To the Pi: 1×7 Dupont housing on pins 2–14</text>
+<text x='1010' y='504' font-size='12' text-anchor='start' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>(8, 10, 12 empty), 22 AWG, pins 2+4 and 6+14 doubled for current</text>
+<text x='400' y='974' font-size='12' text-anchor='middle' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>Pi 4: reset (RUN to GND) · Pi 5: short press = power on / clean shutdown, hold = hard off</text>
+<text x='1010' y='560' font-size='14' text-anchor='start' font-weight='600' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>Nets</text>
+<line x1='1010' y1='580' x2='1044' y2='580' stroke='#d62728' stroke-width='4' stroke-linecap='round'/>
+<text x='1056' y='584' font-size='13' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>+5 V from the rack PSU (pins 2, 4)</text>
+<line x1='1010' y1='604' x2='1044' y2='604' stroke='#222222' stroke-width='4' stroke-linecap='round'/>
+<text x='1056' y='608' font-size='13' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>GND (pins 6, 14 power; 9 OLED; 39 blue button; J2)</text>
+<line x1='1010' y1='628' x2='1044' y2='628' stroke='#f28e00' stroke-width='4' stroke-linecap='round'/>
+<text x='1056' y='632' font-size='13' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>+3.3 V from the Pi (pin 1), OLED supply</text>
+<line x1='1010' y1='652' x2='1044' y2='652' stroke='#1f6fd1' stroke-width='4' stroke-linecap='round'/>
+<text x='1056' y='656' font-size='13' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>I2C SDA, GPIO2 (pin 3)</text>
+<line x1='1010' y1='676' x2='1044' y2='676' stroke='#b8a000' stroke-width='4' stroke-linecap='round'/>
+<text x='1056' y='680' font-size='13' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>I2C SCL, GPIO3 (pin 5)</text>
+<line x1='1010' y1='700' x2='1044' y2='700' stroke='#8e44ad' stroke-width='4' stroke-linecap='round'/>
+<text x='1056' y='704' font-size='13' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>blue button (display), GPIO26 (pin 37), internal pull-up</text>
+<line x1='1010' y1='724' x2='1044' y2='724' stroke='#8b1a1a' stroke-width='4' stroke-linecap='round'/>
+<text x='1056' y='728' font-size='13' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>red button: Pi 4 RUN (J2) / Pi 5 power button (J2)</text>
+<text x='1010' y='760' font-size='12' text-anchor='start' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>No fuse on the board; the rack PSU's own current limit protects the wiring.</text>
+<text x='1010' y='780' font-size='12' text-anchor='start' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>Reversed supply: D1 conducts and shorts the PSU until it is corrected.</text>
+<text x='1010' y='800' font-size='12' text-anchor='start' font-weight='400' fill='#5d6860' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>Never connect USB-C power at the same time as the GPIO supply.</text>
+</svg>
