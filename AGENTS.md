@@ -28,17 +28,17 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
 | Requirement | How it is met |
 |---|---|
 | 10" rack, 1U, fits the minirack | 254 × 43.66 mm panel; the fit check passes in **every U** of 4/6/8/10/12U |
-| Depth ≤ 150 mm | panel 4 + floor 143 + button caps 3; rule in the fit report |
+| Depth ≤ 150 mm, button caps excluded (owner) | panel 4 + floor 143 = 147; the caps stick out 7 mm more (`MAX_CAP_OUT` 8); rules in the fit report |
 | Input board accessible from the rear | board behind the Pi, J1 facing the open rear (no rear wall) |
 | Front panel: display centred horizontally, blue button left, red button right, both **below** the display (owner accepted the display ~8 mm above mid-height); Pi ports on the right | OLED lit area at x = 0, z = `oled_z`; buttons at ±`btn_x`, z = `btn_z` (0 → computed); Pi at `pi_x0` |
-| Buttons: TC-MT250ABL (blue, display), TC-MT250ART (red, reset), M7; made for panels up to 2 mm | 7.2 mm hole through a `btn_web` (1.5 mm) web at the front of the holder plate; from the back a counterbore `btn_cbore` (≥ 10 mm and nut + 0.6, so 11 mm) for the nut |
+| Buttons: TC-MT250ABL (blue, display), TC-MT250ART (red, reset), M7; made for panels up to 2 mm | 7.2 mm hole through a `btn_web` (1.5 mm) web at the front of the holder plate; the switch goes in from the back, its Ø9.5 body in a counterbore `btn_cbore` (11 mm as printed; ≥ 10 mm and ≥ body + 0.6); the nut goes on the front and sits inside the 12 mm panel hole (owner) |
 | Red button resets the Pi | Pi 4: J2 RUN + GND. Pi 5 has no RUN pin: J2 power-button pads (owner agreed) |
 | Pi powered over GPIO from the rack 5 V PSU | input board → pins 2, 4 (5 V), 6, 14 (GND) |
 | 128x32 OLED only | software and holder are 128x32 only |
 | 4 mm plywood first, prints only when needed | only the OLED holder is printed: 0.91" modules have no mounting holes |
 | OLED holder is L-shaped and bolted to the floor | upright plate with the module pocket against the panel back; foot bolted through the floor (2 × M2.5); no screws through the front panel. Plate and foot are equally wide (owner's choice) |
 | OLED holder prints without supports | printed standing on its foot (as installed). The pocket, relief and pin-slot ceilings are 45° ramps rising to the front (the rim above the pocket widens towards the top, `HOLDER_RIM` thick at the front); the button holes and counterbores stay round (owner's choice) |
-| Buttons mount **only** in the holder | the holder plate carries the buttons (nut on the back); the front panel has 12 mm clearance holes (`btn_panel_hole`) for the caps. Buttons sit side by side below the window, `btn_gap` (3 mm) of panel between their holes |
+| Buttons mount **only** in the holder | the holder plate carries the buttons (switch from the back, nut on the front); the front panel has 12 mm clearance holes (`btn_panel_hole`) for the caps. Buttons sit side by side below the window, `btn_gap` (3 mm) of panel between their holes |
 | Panel holes line up with the OLED window | the window is widened (`window_w` = 2·`btn_x` + hole) so its ends line up with the holes' outer edges; it must stay inside the OLED glass |
 | rbackup carries a USB disk (82 × 111 × 15 mm, no mounting holes) | front left, connector face against the front panel; 18 × 10 mm panel hole in front of the connector (right edge 22 mm from the disk's right side); printed clamp: 2 cradles bolted to the floor + 2 clamp bars; side walls moved 1.5 mm out (`wall_inset` 2.5) to make room (owner's choice) |
 | All fasteners M2.5 | Pi, input board and OLED holder all use M2.5 (2.9 mm clearance, `M25_CLEAR`); don't introduce other sizes |
@@ -71,13 +71,13 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
   - ≥ 3 mm of panel between the two button holes, and between a button hole and the port opening.
   - The two button nuts clear each other (≥ 1 mm).
   - The window ends line up with the holes' outer edges, and the window stays ≥ 0.3 mm inside the glass.
-  - The button nuts clear the holder foot (≥ 0.5 mm); this sets `btn_z`. The corner fillet is cut away behind the buttons.
-  - The floor bolts sit outside the button holes, as far out as the foot allows (nut traps ≥ 1.5 mm inside its ends). Their nuts and bolt ends (flush with the foot top) stay ≥ 1 mm below the button bodies, so the holder is bolted down before the buttons go in.
-  - The web is 1–2 mm (the switches' clamping range); the counterbore is ≥ 10 mm, takes the nut, keeps ≥ 1.5 mm between the two, stays ≥ 0.8 mm below the OLED pocket and above the foot.
+  - The counterbores clear the holder foot; this sets `btn_z` (foot top + counterbore/2 + 0.2). The corner fillet is cut away behind the buttons.
+  - The button nuts (front) fit inside the panel holes: across corners + 1 ≤ `btn_panel_hole`, thickness ≤ panel.
+  - The floor bolts sit outside the button holes, as far out as the foot allows (nut traps ≥ 1.5 mm inside its ends). Their nuts and bolt ends (flush with the foot top) stay ≥ 0.5 mm below the switch bodies. The M2.5 nuts go into their traps before the buttons; the switch bodies then keep them there.
+  - The web is 1–2 mm (the switches' clamping range); the counterbore is ≥ 10 mm, takes the switch body (`btn_body_d` + 0.6), keeps ≥ 1.5 mm between the two, stays ≥ 0.8 mm below the OLED pocket and above the foot.
   - ≥ 5 mm of panel above the OLED window.
-  - The cap passes the panel hole and reaches through the panel.
+  - The cap passes the panel hole and reaches through the panel; it sticks out ≤ `MAX_CAP_OUT` (8 mm) in front.
   - Thread ≥ web + nut + 0.5 mm.
-  - The nut fits inside the counterbore (web + nut ≤ plate thickness).
   - The holder stays ≥ 1 mm from the Pi.
 - **OLED holder:**
   - Plate and foot are equally wide; the plate width is set by the OLED pocket and the buttons (widening it would take the USB disk's play on rbackup).
@@ -143,7 +143,7 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
 ## 7. Open assumptions (MEASURE)
 
 - **OLED module:** PCB 38 × 12 mm (measured). Still to measure: glass 30 mm wide starting 1.8 mm from the PCB end away from the pins, lit area 22.4 × 5.6 mm, lit-area centre 3 mm from the PCB centre (away from the pins), glass + PCB 2.8 mm.
-- **Buttons:** cap 9.5 mm, 7 mm in front of the mounting face, nut 10.4 mm across corners and 2 mm thick, thread 10 mm, 20 mm deep behind the mounting face. Clamping range up to 2 mm (owner).
+- **Buttons:** inserted from the back, nut on the front (owner). Clamping range up to 2 mm (owner). From [Conrad's drawing](https://www.conrad.com/en/p/tru-components-tc-15283060-pushbutton-250-v-ac-1-a-1-x-off-on-momentary-o-x-h-9-5-mm-x-29-mm-1-pc-s-bulk-3820765.html) of the TC-15283060 (same series, assumed identical to the blue/red ones): M7 × 0.75 thread 6 mm in front of the shoulder, Ø9.5 body 10 mm + solder lugs 6.5 mm behind it, Ø6 plunger 3.5 + cap 3 mm in front of the thread, panel cut-out 7 mm. Still to measure: the nut (assumed 10.4 mm across corners, 2 mm thick).
 - **Pi:** the ports stick out 3.0 mm past the PCB edge; tallest port 16 mm.
 - **jon:** the Pi's underside sits 14 mm above the shelf floor on the NVMe base.
 - **rbackup:** not surveyed yet; assumed to be a bare Pi (std Pi height) with the USB disk.

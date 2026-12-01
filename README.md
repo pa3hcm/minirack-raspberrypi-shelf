@@ -227,7 +227,7 @@ OLED_DRIVER=png PNG_DIR=/tmp/oled BUTTON_GPIO= python -m app.main
 
 ![Front panel](docs/img/shelf_front.png)
 
-A 1U, 10" shelf for the minirack, 150 mm deep in total (front panel 4 mm + floor 143 mm + button caps 3 mm). It hangs from the front rails only, like the minirack's own shelf. It's light enough that it needs no rear support brackets.
+A 1U, 10" shelf for the minirack, 147 mm deep (front panel 4 mm + floor 143 mm). The button caps stick out 7 mm in front of the panel, so 154 mm overall; the 150 mm limit applies to the shelf, not to the caps (owner's choice). It hangs from the front rails only, like the minirack's own shelf. It's light enough that it needs no rear support brackets.
 
 | Front panel | Position (x from the rack centre line, z from the panel's bottom edge) |
 |---|---|
@@ -238,10 +238,10 @@ A 1U, 10" shelf for the minirack, 150 mm deep in total (front panel 4 mm + floor
 
 - **Height:** the display sits 7.7 mm above the panel's middle (21.8 mm), with the buttons below it. As a group (11–33 mm) they are centred on the panel.
 - **Panel holes:** the buttons pass through 12 mm holes, 3 mm apart; they are mounted only in the holder behind the panel.
-- **Button mounting:** the switches are made for panels up to 2 mm thick, so each button clamps a 1.5 mm web at the front of the holder plate (7.2 mm hole). From the back, an 11 mm counterbore (at least 10 mm, and wide enough for the 10.4 mm nut) takes the nut.
+- **Button mounting:** the switches are made for panels up to 2 mm thick, so each button clamps a 1.5 mm web at the front of the holder plate (7.2 mm hole). The switch goes in from the back: an 11 mm counterbore (at least 10 mm) takes its Ø9.5 body. The nut goes on the front; it sits inside the panel's 12 mm hole when the holder is mounted.
 - **OLED holder:** plate and foot are equally wide. It prints standing on its foot, as installed: the pocket ceilings are 45° ramps, so the rim above the display widens towards the top. The button holes are plain round holes. No supports are needed.
 - **Window:** widened to 27 mm so its ends line up with the outer edges of the two button holes. The lit area is 22.4 mm; the rest shows the dark edge of the glass.
-- **Automatic layout:** the generator computes these heights. The buttons sit as low as the holder's foot allows, and the display just high enough that the 12 mm holes stay below the OLED board. They change automatically when you measure the button nut.
+- **Automatic layout:** the generator computes these heights. The buttons sit as low as the holder's foot allows, and the display just high enough that the 12 mm holes stay below the OLED board. They change automatically when you measure the switch body (`--btn-body-d`).
 
 - **Pi:** on the right, ports facing the front. The port faces sit 1.1 mm behind the panel front, so plugs seat fully. The board edge stays just behind the panel, so the opening only needs to fit the ports.
 - **Input board:** behind the Pi, shifted left so the microSD card stays reachable from the rear. A lane the width of the card plus 6 mm on each side is kept free. J1 faces the open rear, so the PSU wires can be connected from behind.
@@ -313,15 +313,16 @@ All screws, nuts and standoffs are **M2.5**: one size for the whole shelf.
 
 1. **Cut and test-fit** the laser parts. The floor's front tabs go into the front panel, and the side walls' tabs into the floor and the panel. Glue them.
 2. **Fit the OLED** into the L-shaped holder, pins on the right (towards the Pi).
-3. **Mount the holder** before the buttons: the floor bolts sit just below the button bodies. Hold it against the back of the front panel, so the OLED glass sits behind the window and the holder's button holes line up with the panel's 12 mm holes. Drop an M2.5 nut into each hex trap on top of the foot, then bolt the foot to the floor with 2 × M2.5 × 8 from below; the traps hold the nuts while you tighten. This presses the OLED against the panel.
-4. **Mount the buttons**, blue on the left and red on the right: push each one in from the front, through the panel hole and the holder. From behind, put the nut into the counterbore and hold it there while you turn the button from the front to tighten it. The buttons are fixed only to the holder, so you can swap one without taking the holder out. If the text shows upside down, set `OLED_ROTATE: 2` in `docker-compose.yml`.
-5. **Mount the Pi** on its standoffs, ports into the opening. Then mount the input board on its nylon standoffs behind the Pi.
-6. **rbackup only, the USB disk:**
+3. **Drop an M2.5 nut into each hex trap** on top of the holder's foot. Do this first: the switch bodies end up just above the traps.
+4. **Mount the buttons in the holder**, blue on the left and red on the right: push each switch in from the back, body into the 11 mm counterbore, and screw its nut on at the front. The buttons are fixed only to the holder. The switch bodies now keep the M2.5 nuts in their traps.
+5. **Mount the holder.** Hold it against the back of the front panel, so the button nuts and caps go into the panel's 12 mm holes and the OLED glass sits behind the window. Bolt the foot to the floor with 2 × M2.5 × 8 from below, into the nuts in the traps. This presses the OLED against the panel. If the text shows upside down, set `OLED_ROTATE: 2` in `docker-compose.yml`.
+6. **Mount the Pi** on its standoffs, ports into the opening. Then mount the input board on its nylon standoffs behind the Pi.
+7. **rbackup only, the USB disk:**
    - Slide an M2.5 nut into the slot on the side of each cradle post.
    - Bolt both cradles to the floor with 2 × M2.5 × 10 each, from below, nuts in the hex traps on top. The rear cradle (the one with the stop) goes at the back.
    - Lower the disk onto the cradles, connector against the front panel.
    - Screw the two clamp bars onto the posts with M2.5 × 10.
-7. **Wire everything** as in §1: OLED (1×5), blue button (1×2), power (1×7) on the GPIO header, and the red button to J2 (Pi 4: RUN + GND; Pi 5: the two pads next to USB-C). Then connect the PSU wires to J1 from the rear.
+8. **Wire everything** as in §1: OLED (1×5), blue button (1×2), power (1×7) on the GPIO header, and the red button to J2 (Pi 4: RUN + GND; Pi 5: the two pads next to USB-C). Then connect the PSU wires to J1 from the rear.
 
 ### Regenerate
 
@@ -332,7 +333,7 @@ cd generator && .venv/bin/python shelf.py && .venv/bin/python render_png.py ../a
 The venv needs `manifold3d`, `numpy` and `ezdxf` (`requirements.txt`). The fit check reads `../minirack/generator/minirack.py` (read-only), so clone [minirack](https://github.com/pa3hcm/minirack) next to this repository. Every builder measurement is a parameter with a CLI flag (`--help`); the ones marked MEASURE in `shelf.py` are guesses until checked:
 - OLED lit-area size and offset (the 38 × 12 mm board size is measured)
 - OLED glass width (assumed 30 mm; the 27 mm window must stay inside it)
-- button collar/cap diameter and height in front of the mounting face (must pass the 12 mm hole and reach through the 4 mm panel), nut size, depth and thread length (the buttons clamp a 1.5 mm web, `--btn-web`; the counterbore behind it is at least 10 mm and nut + 0.6 mm, `--btn-cbore`). The nut size also sets how high the buttons and display sit
+- button nut size (assumed 10.4 mm across corners, 2 mm thick; it must fit the 12 mm panel hole). The other button dimensions come from [Conrad's drawing](https://www.conrad.com/en/p/tru-components-tc-15283060-pushbutton-250-v-ac-1-a-1-x-off-on-momentary-o-x-h-9-5-mm-x-29-mm-1-pc-s-bulk-3820765.html) of the TC-15283060 in the same series: M7 × 0.75 thread 6 mm, Ø9.5 body 10 mm + solder lugs 6.5 mm, Ø6 plunger + cap 6.5 mm in front of the thread. The buttons clamp a 1.5 mm web (`--btn-web`) with an 11 mm counterbore behind it (`--btn-cbore`), which also sets how high the buttons and display sit
 - port overhang
 - jon's lift
 

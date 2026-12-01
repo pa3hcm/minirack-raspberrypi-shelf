@@ -50,14 +50,15 @@ RAIL_OPENING = 220.5                 # minirack: clear width between the rails
 U_TOP = U - 0.4                      # z of the next U boundary above
 OPENING_MAX_X = 104.0                # front-panel cut-outs stay inside the rail opening
 SHEET_W, SHEET_H, SHEET_MARGIN, SHEET_GAP = 600.0, 400.0, 10.0, 6.0
-MAX_DEPTH = 150.0                    # owner: total depth incl. front panel
+MAX_DEPTH = 150.0                    # owner: total depth incl. front panel (the button caps may stick out in front)
+MAX_CAP_OUT = 8.0                    # owner accepted the button caps 7 mm in front of the panel
 
 DEFAULTS = dict(
     thickness=4.0,         # measured thickness of the 4 mm plywood        <-- MEASURE YOURS
     kerf=0.15,             # laser kerf for 4 mm ply
     slot_clear=0.15,       # extra play in mortises
     body_w=214.0,          # floor width (must pass between the rails: <= 214.5)
-    body_d=143.0,          # floor depth behind the rail plane (+ panel + button caps = 150)
+    body_d=143.0,          # floor depth behind the rail plane (+ panel = 147; button caps stick out 7 more)
     floor_z=3.0,           # underside of the floor (screw heads stay inside our U)
     wall_inset=2.5,        # side walls sit this far inside the floor edge (2.5: room for rbackup's USB disk)
     wall_h_front=24.0,     # side wall height above the floor, at the front
@@ -83,17 +84,18 @@ DEFAULTS = dict(
     # The buttons are mounted only in the holder; the panel has clearance holes.
     btn_hole=7.2,          # M7 hole through the thin web at the front of the holder plate
     btn_web=1.5,           # plate left at each button: the switches clamp material up to 2 mm thick
-    btn_cbore=0.0,         # counterbore from the back, for the nut; 0 = max(10, nut across corners + 0.6)
+    btn_cbore=11.0,        # counterbore from the back, for the switch body (printed 2026-12-01); 0 = max(10, body + 1)
     btn_panel_hole=12.0,   # clearance hole in the front panel (owner's choice)
     btn_x=0.0,             # |x| of both buttons; 0 = side by side, btn_gap apart
     btn_gap=3.0,           # panel between the two button holes
     btn_z=0.0,             # button height; 0 = lowest that clears the holder foot (buttons below the display)
     oled_z=0.0,            # display (lit area) height; 0 = just high enough above the button holes
-    btn_cap_d=9.5,         # front collar / cap diameter, passes the panel hole          <-- MEASURE
-    btn_front_h=7.0,       # collar + cap height in front of the mounting face           <-- MEASURE
-    btn_keep_d=10.4,       # nut across corners                                         <-- MEASURE
-    btn_depth=20.0,        # body + solder lugs behind the mounting face                <-- MEASURE
-    btn_thread=10.0,       # length of the M7 thread (holder web + nut)                 <-- MEASURE
+    btn_cap_d=6.0,         # plunger / cap diameter (Conrad drawing)
+    btn_front_h=6.5,       # plunger 3.5 + cap 3, in front of the thread end (Conrad drawing)
+    btn_keep_d=10.4,       # nut across corners (the nut sits in front, in the panel hole) <-- MEASURE
+    btn_body_d=9.5,        # switch body / shoulder diameter behind the mounting face (Conrad drawing)
+    btn_depth=16.5,        # body 10 + solder lugs 6.5 behind the mounting face (Conrad drawing)
+    btn_thread=6.0,        # M7 x 0.75 thread in front of the shoulder (Conrad drawing)
     btn_nut_t=2.0,         # M7 nut thickness                                           <-- MEASURE
     # input board (perfboard 15 x 11 holes), behind the Pi
     board_x=0.0,           # centre x; 0 = just left of the microSD access lane
@@ -170,7 +172,7 @@ class Cfg:
         self.btn_keep_r = self.btn_keep_d / 2
         # buttons: a counterbore from the back leaves a thin web (btn_web) for the switch to clamp
         if not self.btn_cbore:
-            self.btn_cbore = max(10.0, self.btn_keep_d + 0.6)
+            self.btn_cbore = max(10.0, self.btn_body_d + 1.0)
         # layout: buttons below the display, under the ends of the window
         ph = self.oled_pcb_h + 0.4
         if not self.btn_x:
@@ -181,8 +183,8 @@ class Cfg:
         self.window_h = self.oled_active_h + 1.6
         self.glass_x0 = self.oled_cx - self.oled_pcb_w / 2 + 1.8
         self.glass_x1 = self.glass_x0 + self.oled_glass_w
-        if not self.btn_z:   # lowest: the nut clears the holder foot
-            self.btn_z = round(self.floor_top + HOLDER_FOOT_T + self.btn_keep_r + 0.5, 1)
+        if not self.btn_z:   # lowest: the counterbore for the switch body clears the holder foot
+            self.btn_z = round(self.floor_top + HOLDER_FOOT_T + self.btn_cbore / 2 + 0.2, 1)
         if not self.oled_z:  # the 12 mm panel holes stay below the OLED pocket
             self.oled_z = math.ceil((self.btn_z + self.btn_panel_hole / 2 + 0.5 + ph / 2) * 2) / 2
         bz = self.btn_x + max(self.btn_keep_r, self.btn_panel_hole / 2, self.btn_cbore / 2) + 1.5  # plate fills the panel holes
@@ -589,9 +591,14 @@ def assemble(c: Cfg, nvme=False, disk=False):
     for sx in (-1, 1):
         x = sx * c.btn_x
         bz = c.btn_z
-        btn.append(cyl(c.btn_cap_d, c.btn_front_h).rotate((90, 0, 0)).translate((x, 0, bz)))   # collar + cap, through the panel hole
-        btn.append(cyl(7.0, c.btn_depth).rotate((-90, 0, 0)).translate((x, 0, bz)))            # body + lugs
-        btn.append(cyl(c.btn_keep_d, c.btn_nut_t, 6).rotate((-90, 0, 0)).translate((x, c.btn_web, bz)))  # nut on the web, in the counterbore
+        # switch inserted from the back: shoulder against the back of the web (y = btn_web),
+        # thread forwards through the web, nut on the front inside the panel hole, then
+        # plunger + cap
+        tf = c.btn_web - c.btn_thread                                                          # thread end (front)
+        btn.append(cyl(7.0, c.btn_thread).rotate((-90, 0, 0)).translate((x, tf, bz)))          # M7 thread
+        btn.append(cyl(c.btn_cap_d, c.btn_front_h).rotate((-90, 0, 0)).translate((x, tf - c.btn_front_h, bz)))  # plunger + cap
+        btn.append(cyl(c.btn_body_d, c.btn_depth).rotate((-90, 0, 0)).translate((x, c.btn_web, bz)))  # body + lugs
+        btn.append(cyl(c.btn_keep_d, c.btn_nut_t, 6).rotate((-90, 0, 0)).translate((x, -c.btn_nut_t, bz)))  # nut on the front
     A["buttons"] = munion(btn)
     bz = c.floor_top + c.board_standoff
     x0, y0 = c.board_x0, c.board_y0
@@ -960,7 +967,14 @@ def build(c: Cfg, root):
     depth = bb[4] - bb[1]
     rule(c.body_w <= RAIL_OPENING - 2, f"floor {c.body_w:g} mm passes between the rails ({RAIL_OPENING} mm, 1 mm per side)")
     rule(c.body_d + c.T <= MAX_DEPTH, f"depth incl. front panel {c.body_d + c.T:g} mm <= {MAX_DEPTH:g} mm")
-    rule(depth <= MAX_DEPTH + 0.01, f"overall depth incl. bought parts {depth:.1f} mm <= {MAX_DEPTH:g} mm")
+    def depth_wo_caps(parts):
+        b = munion([m for k, m in parts.items() if k != "buttons"]).bounding_box()
+        return b[4] - b[1]
+    cap_out = c.btn_thread + c.btn_front_h - c.btn_web - c.T
+    rule(depth_wo_caps(A) <= MAX_DEPTH + 0.01,
+         f"overall depth incl. bought parts, without the button caps {depth_wo_caps(A):.1f} mm <= {MAX_DEPTH:g} mm "
+         f"(with the caps {depth:.1f} mm)")
+    rule(cap_out <= MAX_CAP_OUT, f"button caps {cap_out:.1f} mm in front of the panel (owner accepts <= {MAX_CAP_OUT:g})")
     bn = munion(list(AN.values())).bounding_box()
     rule(bb[2] >= 0 and bb[5] <= U_TOP, f"std: everything inside its own U: z {bb[2]:.1f} ... {bb[5]:.1f} (0 ... {U_TOP:.2f})")
     rule(bn[2] >= 0 and bn[5] <= U_TOP, f"nvme: everything inside its own U: z {bn[2]:.1f} ... {bn[5]:.1f} (0 ... {U_TOP:.2f})")
@@ -979,8 +993,9 @@ def build(c: Cfg, root):
     rule(c.floor_z >= 2.0, f"M2.5 screw heads under the floor stay in our U (floor underside {c.floor_z:g} mm)")
     # USB disk (rbackup)
     bd = munion(list(AD.values())).bounding_box()
-    rule(bd[2] >= 0 and bd[5] <= U_TOP and bd[4] - bd[1] <= MAX_DEPTH + 0.01,
-         f"disk: everything inside its own U and <= {MAX_DEPTH:g} mm deep (z {bd[2]:.1f} ... {bd[5]:.1f}, depth {bd[4]-bd[1]:.1f})")
+    rule(bd[2] >= 0 and bd[5] <= U_TOP and depth_wo_caps(AD) <= MAX_DEPTH + 0.01,
+         f"disk: everything inside its own U and <= {MAX_DEPTH:g} mm deep without the button caps "
+         f"(z {bd[2]:.1f} ... {bd[5]:.1f}, depth {depth_wo_caps(AD):.1f})")
     rule(c.disk_play >= 0.5, f"disk: {c.disk_play:.2f} mm play to the left side wall and to the OLED holder (>= 0.5)")
     rule(c.disk_z0 >= c.floor_top + HOLDER_FOOT_T + 0.5,
          f"disk: {c.disk_z0 - c.floor_top - HOLDER_FOOT_T:.1f} mm above the OLED holder foot")
@@ -990,7 +1005,7 @@ def build(c: Cfg, root):
     rule(lig >= 4.0, f"disk: >= 4 mm panel around the USB hole ({lig:.1f} mm)")
     rule(c.disk_y1 + 3.3 <= c.body_d - 6, "disk: rear stop on the floor")
     rule(c.disk_x1 <= c.board_x0 - 5 and c.disk_x1 <= c.pi_x0 - 5, "disk clear of the input board and the Pi")
-    rule(c.post_x1 + CRADLE_FLANGE <= -c.btn_x - 3.5 + 0.01 or min(c.cradle_y) - CRADLE_W / 2 >= c.btn_depth + 2,
+    rule(c.post_x1 + CRADLE_FLANGE <= -c.btn_x - c.btn_body_d / 2 + 0.01 or min(c.cradle_y) - CRADLE_W / 2 >= c.btn_depth + 2,
          "disk cradles clear of the button bodies")
     for nv, label in ((False, "std"), (True, "nvme")):
         x0, z0, x1, z1 = c.opening(nv)
@@ -1012,28 +1027,29 @@ def build(c: Cfg, root):
          f"OLED window inside the glass ({-c.window_w / 2 - c.glass_x0:.1f} / {c.glass_x1 - c.window_w / 2:.1f} mm to spare)")
     rule(c.btn_z - hole_r >= c.floor_top, "button holes above the floor")
     rule(c.btn_cap_d <= c.btn_panel_hole - 1.0, f"button cap {c.btn_cap_d:g} mm passes the {c.btn_panel_hole:g} mm panel hole")
-    rule(c.btn_front_h > c.T, f"button cap reaches through the panel ({c.btn_front_h - c.T:.1f} mm in front)")
+    cap_out = c.btn_thread + c.btn_front_h - c.btn_web - c.T
+    rule(cap_out > 0, f"button cap reaches through the panel ({cap_out:.1f} mm in front)")
     rule(c.btn_web + c.btn_nut_t + 0.5 <= c.btn_thread,
          f"button thread {c.btn_thread:g} mm holds web {c.btn_web:g} + nut {c.btn_nut_t:g} (buttons mount in the holder only)")
     rule(1.0 <= c.btn_web <= 2.0, f"button web {c.btn_web:g} mm: within the switches' 2 mm clamping range, >= 1")
-    rule(c.btn_cbore >= 10.0 and c.btn_cbore >= c.btn_keep_d + 0.4,
-         f"button counterbore {c.btn_cbore:g} mm >= 10 and takes the {c.btn_keep_d:g} mm nut")
-    rule(c.btn_web + c.btn_nut_t <= c.holder_d, "button nut inside the counterbore")
+    rule(c.btn_cbore >= 10.0 and c.btn_cbore >= c.btn_body_d + 0.6,
+         f"button counterbore {c.btn_cbore:g} mm >= 10 and takes the {c.btn_body_d:g} mm switch body")
+    rule(c.btn_keep_d + 1.0 <= c.btn_panel_hole and c.btn_nut_t <= c.T,
+         f"button nut ({c.btn_keep_d:g} mm, {c.btn_nut_t:g} thick) fits inside the {c.btn_panel_hole:g} mm panel hole")
     rule(2 * c.btn_x - c.btn_cbore >= 1.5, f"plate between the two counterbores {2 * c.btn_x - c.btn_cbore:.1f} mm >= 1.5")
     rule(c.btn_z + c.btn_cbore / 2 <= cav_z0 - 0.8,
          f"counterbores clear of the OLED pocket ({cav_z0 - c.btn_z - c.btn_cbore / 2:.1f} mm)")
     rule(c.btn_z - c.btn_cbore / 2 >= c.floor_top + HOLDER_FOOT_T,
          f"counterbores above the foot ({c.btn_z - c.btn_cbore / 2 - c.floor_top - HOLDER_FOOT_T:.1f} mm)")
     rule(c.foot_x0 == c.holder_x0 and c.foot_x1 == c.holder_x1, "holder plate and foot equally wide")
-    rule(c.btn_z - keep >= c.floor_top + HOLDER_FOOT_T + 0.5,
-         f"button nuts clear of the holder foot ({c.btn_z - keep - c.floor_top - HOLDER_FOOT_T:.1f} mm)")
     rule(max(c.holder_x1, c.foot_x1) <= c.pi_x0 - 1.0,
          f"holder clear of the Pi ({c.pi_x0 - max(c.holder_x1, c.foot_x1):.1f} mm)")
-    rule(c.bolt_dx >= c.btn_x + 3.5 + 0.5,
-         f"floor bolts outside the button holes (x = +/-{c.bolt_dx:.1f}); bolt the holder down before fitting the buttons")
-    rule(c.btn_z - 3.5 - (c.floor_top + HOLDER_FOOT_T) >= 1.0,
-         f"floor-bolt nuts and bolt ends (flush with the foot top) below the button bodies "
-         f"({c.btn_z - 3.5 - c.floor_top - HOLDER_FOOT_T:.1f} mm)")
+    rule(c.bolt_dx >= c.btn_x + c.btn_hole / 2 + 0.5,
+         f"floor bolts outside the button holes (x = +/-{c.bolt_dx:.1f}); M2.5 nuts go into the traps before the buttons")
+    body_gap = c.btn_z - c.btn_body_d / 2 - (c.floor_top + HOLDER_FOOT_T)
+    rule(body_gap >= 0.5,
+         f"floor-bolt nuts and bolt ends (flush with the foot top) below the switch bodies ({body_gap:.1f} mm); "
+         f"the bodies keep the nuts in their traps")
     trap_r = (M25_NUT_AF + TRAP_PLAY) / math.sqrt(3)
     rule(c.bolt_dx + trap_r <= min(-c.foot_x0, c.foot_x1) - 1.5,
          f"nut traps >= 1.5 mm inside the foot's ends ({min(-c.foot_x0, c.foot_x1) - c.bolt_dx - trap_r:.1f} mm)")
@@ -1055,7 +1071,7 @@ def build(c: Cfg, root):
     va = sum(v.area() for v in vents)
     rule(c.vent_web >= 3.0,
          f"floor vents: {len(vents)} hexagons of {c.vent_hex:g} mm, {va / 100:.0f} cm2 open; web {c.vent_web:g} mm (>= 3)")
-    rule(c.oled_z - 5.2 >= c.btn_z + keep + 0.5, "OLED plug clear of the button nuts")
+    rule(c.oled_z - 5.2 >= c.btn_z + c.btn_body_d / 2 + 0.5, "OLED plug clear of the switch bodies")
     rule(c.holder_top <= PANEL_H - 2.0, f"holder top at z {c.holder_top:.1f}, below the panel top")
     rule(PANEL_H - (c.oled_z + (c.oled_active_h + 1.6) / 2) >= 5.0,
          f"panel above the OLED window {PANEL_H - (c.oled_z + (c.oled_active_h + 1.6) / 2):.1f} mm >= 5")
