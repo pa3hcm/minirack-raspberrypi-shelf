@@ -81,7 +81,9 @@ DEFAULTS = dict(
     oled_glass_w=30.0,     # glass width; starts 1.8 mm from the PCB end away from the pins <-- MEASURE
     # buttons TRU COMPONENTS TC-MT250ABL (blue) / TC-MT250ART (red), M7 thread
     # The buttons are mounted only in the holder; the panel has clearance holes.
-    btn_hole=7.2,          # M7 hole in the holder wing
+    btn_hole=7.2,          # M7 hole through the thin web at the front of the holder plate
+    btn_web=1.5,           # plate left at each button: the switches clamp material up to 2 mm thick
+    btn_cbore=0.0,         # counterbore from the back, for the nut; 0 = max(10, nut across corners + 0.6)
     btn_panel_hole=12.0,   # clearance hole in the front panel (owner's choice)
     btn_x=0.0,             # |x| of both buttons; 0 = side by side, btn_gap apart
     btn_gap=3.0,           # panel between the two button holes
@@ -91,7 +93,7 @@ DEFAULTS = dict(
     btn_front_h=7.0,       # collar + cap height in front of the mounting face           <-- MEASURE
     btn_keep_d=10.4,       # nut across corners                                         <-- MEASURE
     btn_depth=20.0,        # body + solder lugs behind the mounting face                <-- MEASURE
-    btn_thread=10.0,       # length of the M7 thread (holder wing + nut)                <-- MEASURE
+    btn_thread=10.0,       # length of the M7 thread (holder web + nut)                 <-- MEASURE
     btn_nut_t=2.0,         # M7 nut thickness                                           <-- MEASURE
     # input board (perfboard 15 x 11 holes), behind the Pi
     board_x=0.0,           # centre x; 0 = just left of the microSD access lane
@@ -127,6 +129,7 @@ SD_Y0, SD_Y1 = 22.0, 34.0                                         # microSD card
 PI_HOLES = [(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)]   # Pi drawing coords (X along length, Y across)
 BOARD_L, BOARD_W = 15 * 2.54, 11 * 2.54                           # input board: length along y, width along x
 HOLDER_WALL = 1.0                    # holder wall around the OLED pocket
+HOLDER_RIM = 1.5                     # rim above the pocket ramp, at the front face
 HOLDER_FOOT_D, HOLDER_FOOT_T = 19.0, 4.0  # foot depth (along y) and thickness on the floor
 HOLDER_BOLT_Y = 14.0                 # M2.5 bolts through the floor, outside the buttons
 CRADLE_T = 6.0                       # disk cradle thickness: M2.5 x 10 from under the floor ends flush on top
@@ -158,15 +161,16 @@ class Cfg:
         self.pi_x1 = self.pi_x0 + PI_W
         # OLED: lit area centred at x = 0
         self.oled_cx = -self.oled_active_dx
-        # holder: thick pocket body around the module, thin wings out to the buttons
+        # holder: one plate, as thick as the pocket body, out to the buttons
         self.holder_d = self.oled_stack + 0.1 + 1.8 + 1.6                   # pocket + relief + back
         self.pocket_x0 = self.oled_cx - (self.oled_pcb_w + 0.4) / 2 - HOLDER_WALL
         self.pocket_x1 = self.oled_cx + (self.oled_pcb_w + 0.4) / 2 + HOLDER_WALL
         self.cavity_x0 = self.pocket_x0 + HOLDER_WALL                       # OLED pocket cavity edges
         self.cavity_x1 = self.pocket_x1 - HOLDER_WALL
         self.btn_keep_r = self.btn_keep_d / 2
-        # wing: as thick as the thread allows (wing + nut + 1 mm), at most the pocket body
-        self.wing_t = min(max(self.btn_thread - self.btn_nut_t - 1.0, 2.0), self.holder_d)
+        # buttons: a counterbore from the back leaves a thin web (btn_web) for the switch to clamp
+        if not self.btn_cbore:
+            self.btn_cbore = max(10.0, self.btn_keep_d + 0.6)
         # layout: buttons below the display, under the ends of the window
         ph = self.oled_pcb_h + 0.4
         if not self.btn_x:
@@ -181,15 +185,21 @@ class Cfg:
             self.btn_z = round(self.floor_top + HOLDER_FOOT_T + self.btn_keep_r + 0.5, 1)
         if not self.oled_z:  # the 12 mm panel holes stay below the OLED pocket
             self.oled_z = math.ceil((self.btn_z + self.btn_panel_hole / 2 + 0.5 + ph / 2) * 2) / 2
-        bz = self.btn_x + max(self.btn_keep_r, self.btn_panel_hole / 2) + 1.5   # plate fills the panel holes
+        bz = self.btn_x + max(self.btn_keep_r, self.btn_panel_hole / 2, self.btn_cbore / 2) + 1.5  # plate fills the panel holes
+        # plate and foot have the same width (owner's choice), set by the pocket and the buttons
         self.holder_x0 = min(self.pocket_x0, -bz)
         self.holder_x1 = max(self.pocket_x1, bz)
-        self.holder_w = self.holder_x1 - self.holder_x0
-        self.holder_top = self.oled_z + ph / 2 + 1.5                        # top of the upright plate
-        self.bolt_dx = self.btn_x + self.btn_keep_r + 4.5                   # floor bolts outside the buttons
+        # floor bolts: as far out as the foot allows (1.5 mm around the nut traps); they
+        # sit under the button bodies' edges, the nuts flush with the foot top below them
+        trap_r = (M25_NUT_AF + TRAP_PLAY) / math.sqrt(3)
+        self.bolt_dx = math.floor((min(-self.holder_x0, self.holder_x1) - trap_r - 1.5) * 10) / 10
         self.holder_bolts = [(sx * self.bolt_dx, HOLDER_BOLT_Y) for sx in (-1, 1)]
-        self.foot_x0 = min(self.holder_x0, -self.bolt_dx - 4.0)
-        self.foot_x1 = max(self.holder_x1, self.bolt_dx + 4.0)
+        self.foot_x0, self.foot_x1 = self.holder_x0, self.holder_x1
+        self.holder_w = self.holder_x1 - self.holder_x0
+        # printed standing on its foot: the pocket ceiling is a 45 degree ramp up to the
+        # front face, and the rim above it is HOLDER_RIM thick at the front
+        self.pocket_top = self.oled_z + ph / 2
+        self.holder_top = self.pocket_top + self.oled_stack + 0.1 + HOLDER_RIM   # top of the upright plate
         # input board
         # microSD access: a lane behind the card, card width + sd_lane each side, kept free
         self.sd_x0, self.sd_x1 = self.pi_x0 + SD_Y0, self.pi_x0 + SD_Y1
@@ -410,10 +420,12 @@ def oled_holder(c: Cfg):
     """L-shaped holder in assembly position, front face against the panel back (y = 0).
     Upright plate: pocket for the module (glass against the panel), relief for the
     parts on its back, slot for the pin header; below it the two buttons, each
-    mounted in the plate with its nut on the back (the panel only has clearance
-    holes). Foot: on the floor, 2 M2.5 bolts outside the buttons, from under the
-    floor, nuts on top. Fillets along the inside corner stiffen the L; they are cut
-    away behind the buttons."""
+    clamped in a thin web at the front of the plate (counterbored from the back for
+    the nut; the panel only has clearance holes). Foot: on the floor, as wide as the
+    plate, 2 M2.5 bolts outside the buttons, from under the floor, nuts on top.
+    Fillets along the inside corner stiffen the L; they are cut away behind the
+    buttons. It prints standing on its foot: the pocket and relief ceilings are
+    45 degree ramps and the button holes are round, so nothing needs support."""
     pw, ph = c.oled_pcb_w + 0.4, c.oled_pcb_h + 0.4
     d_pocket, d_relief = c.oled_stack + 0.1, 1.8
     D = c.holder_d
@@ -426,22 +438,30 @@ def oled_holder(c: Cfg):
             return None
         return Manifold.extrude(polygon([(y - 0.01, z0 + ft - 0.01), (y + 4.0, z0 + ft - 0.01), (y - 0.01, z0 + ft + 4.0)]),
                                 xb - xa).transform([[0, 0, 1, xa], [1, 0, 0, 0], [0, 1, 0, 0]])
-    body = box(px0, 0, z0, px1, D, c.holder_top)
-    wings = box(hx0, 0, z0, hx1, c.wing_t, c.holder_top)
+    def ramp_cut(xa, xb, y0, y1, za, zb):
+        """Cavity y0..y1, x xa..xb, from za up to a ceiling at zb at the back (y1)
+        that rises at 45 degrees towards the front (y0); open at the front."""
+        prof = polygon([(y0 - 1, za), (y1, za), (y1, zb), (y0, zb + (y1 - y0)), (y0 - 1, zb + (y1 - y0) + 1)])
+        return Manifold.extrude(prof, xb - xa).transform([[0, 0, 1, xa], [1, 0, 0, 0], [0, 1, 0, 0]])
+
+    plate = box(hx0, 0, z0, hx1, D, c.holder_top)
     foot = box(c.foot_x0, 0, z0, c.foot_x1, HOLDER_FOOT_D, z0 + ft)
-    fil = munion([fillet(D, px0, px1), fillet(c.wing_t, hx0, px0), fillet(c.wing_t, px1, hx1)])
-    gap = c.btn_keep_r + 0.5
+    fil = fillet(D, hx0, hx1)
+    gap = c.btn_cbore / 2 + 0.5
     fil -= munion([box(sx * c.btn_x - gap, -1, z0, sx * c.btn_x + gap, D + 6, bz + gap) for sx in (-1, 1)])
-    m = munion([body, wings, foot, fil])
-    m -= box(cx - pw / 2, -1, oz - ph / 2, cx + pw / 2, d_pocket, oz + ph / 2)
-    m -= box(cx - pw / 2 + 2, d_pocket - 0.01, oz - ph / 2 + 2, cx + pw / 2 - 2, d_pocket + d_relief, oz + ph / 2 - 2)
-    # pin header slot at the right end (4 pins, vertical row), through the back
-    m -= box(cx + pw / 2 - 4.2, d_pocket - 0.01, oz - 5.6, cx + pw / 2 - 0.6, D + 6, oz + 5.6)
-    for sx in (-1, 1):
-        m -= cyl(c.btn_hole, D + 2).rotate((-90, 0, 0)).translate((sx * c.btn_x, -1, bz))
-    # bolts from under the floor; the nuts drop into hex traps on top of the foot.
-    # A corner of each hexagon points along y, so in print orientation (front face
-    # down, foot standing up) the trap's roof is a self-supporting peak.
+    m = munion([plate, foot, fil])
+    m -= ramp_cut(cx - pw / 2, cx + pw / 2, 0, d_pocket, oz - ph / 2, oz + ph / 2)
+    m -= ramp_cut(cx - pw / 2 + 2, cx + pw / 2 - 2, d_pocket - 0.01, d_pocket + d_relief, oz - ph / 2 + 2, oz + ph / 2 - 2)
+    # pin header slot at the right end (4 pins, vertical row), through the back; 45 degree roof
+    sx0, sx1 = cx + pw / 2 - 4.2, cx + pw / 2 - 0.6
+    roof = polygon([(sx0, oz - 5.6), (sx1, oz - 5.6), (sx1, oz + 5.6), ((sx0 + sx1) / 2, oz + 5.6 + (sx1 - sx0) / 2),
+                    (sx0, oz + 5.6)])
+    m -= Manifold.extrude(roof, D + 6 - d_pocket + 0.01).transform([[1, 0, 0, 0], [0, 0, 1, d_pocket - 0.01], [0, 1, 0, 0]])
+    for sx in (-1, 1):   # round holes (owner's choice): thread hole through the web, counterbore behind it
+        m -= cyl(c.btn_hole, D + 2, 64).rotate((-90, 0, 0)).translate((sx * c.btn_x, -1, bz))
+        m -= cyl(c.btn_cbore, D + 2, 64).rotate((-90, 0, 0)).translate((sx * c.btn_x, c.btn_web, bz))
+    # bolts from under the floor; the nuts drop into hex traps on top of the foot
+    # (open upwards, so they print without a roof).
     trap_af, trap_d = M25_NUT_AF + TRAP_PLAY, M25_NUT_T + 0.2
     for x, y in c.holder_bolts:
         m -= cyl(M25_CLEAR, ft + 2).translate((x, y, z0 - 1))
@@ -451,9 +471,10 @@ def oled_holder(c: Cfg):
 
 
 def oled_holder_print(c: Cfg):
-    """Front face on the bed: the pocket ceilings are short bridges and the foot
-    stands up, so no supports are needed."""
-    m = oled_holder(c).rotate((90, 0, 0))
+    """Standing on its foot, as installed: the pocket, relief and pin-slot ceilings
+    are 45 degree ramps; the round button holes bridge their own tops, so no
+    supports are needed."""
+    m = oled_holder(c)
     b = m.bounding_box()
     return m.translate((-b[0], -b[1], -b[2]))
 
@@ -570,7 +591,7 @@ def assemble(c: Cfg, nvme=False, disk=False):
         bz = c.btn_z
         btn.append(cyl(c.btn_cap_d, c.btn_front_h).rotate((90, 0, 0)).translate((x, 0, bz)))   # collar + cap, through the panel hole
         btn.append(cyl(7.0, c.btn_depth).rotate((-90, 0, 0)).translate((x, 0, bz)))            # body + lugs
-        btn.append(cyl(c.btn_keep_d, c.btn_nut_t, 6).rotate((-90, 0, 0)).translate((x, c.wing_t, bz)))  # nut on the plate
+        btn.append(cyl(c.btn_keep_d, c.btn_nut_t, 6).rotate((-90, 0, 0)).translate((x, c.btn_web, bz)))  # nut on the web, in the counterbore
     A["buttons"] = munion(btn)
     bz = c.floor_top + c.board_standoff
     x0, y0 = c.board_x0, c.board_y0
@@ -992,14 +1013,30 @@ def build(c: Cfg, root):
     rule(c.btn_z - hole_r >= c.floor_top, "button holes above the floor")
     rule(c.btn_cap_d <= c.btn_panel_hole - 1.0, f"button cap {c.btn_cap_d:g} mm passes the {c.btn_panel_hole:g} mm panel hole")
     rule(c.btn_front_h > c.T, f"button cap reaches through the panel ({c.btn_front_h - c.T:.1f} mm in front)")
-    rule(c.wing_t + c.btn_nut_t + 0.5 <= c.btn_thread,
-         f"button thread {c.btn_thread:g} mm holds wing {c.wing_t:.1f} + nut {c.btn_nut_t:g} (buttons mount in the holder only)")
+    rule(c.btn_web + c.btn_nut_t + 0.5 <= c.btn_thread,
+         f"button thread {c.btn_thread:g} mm holds web {c.btn_web:g} + nut {c.btn_nut_t:g} (buttons mount in the holder only)")
+    rule(1.0 <= c.btn_web <= 2.0, f"button web {c.btn_web:g} mm: within the switches' 2 mm clamping range, >= 1")
+    rule(c.btn_cbore >= 10.0 and c.btn_cbore >= c.btn_keep_d + 0.4,
+         f"button counterbore {c.btn_cbore:g} mm >= 10 and takes the {c.btn_keep_d:g} mm nut")
+    rule(c.btn_web + c.btn_nut_t <= c.holder_d, "button nut inside the counterbore")
+    rule(2 * c.btn_x - c.btn_cbore >= 1.5, f"plate between the two counterbores {2 * c.btn_x - c.btn_cbore:.1f} mm >= 1.5")
+    rule(c.btn_z + c.btn_cbore / 2 <= cav_z0 - 0.8,
+         f"counterbores clear of the OLED pocket ({cav_z0 - c.btn_z - c.btn_cbore / 2:.1f} mm)")
+    rule(c.btn_z - c.btn_cbore / 2 >= c.floor_top + HOLDER_FOOT_T,
+         f"counterbores above the foot ({c.btn_z - c.btn_cbore / 2 - c.floor_top - HOLDER_FOOT_T:.1f} mm)")
+    rule(c.foot_x0 == c.holder_x0 and c.foot_x1 == c.holder_x1, "holder plate and foot equally wide")
     rule(c.btn_z - keep >= c.floor_top + HOLDER_FOOT_T + 0.5,
          f"button nuts clear of the holder foot ({c.btn_z - keep - c.floor_top - HOLDER_FOOT_T:.1f} mm)")
     rule(max(c.holder_x1, c.foot_x1) <= c.pi_x0 - 1.0,
          f"holder clear of the Pi ({c.pi_x0 - max(c.holder_x1, c.foot_x1):.1f} mm)")
-    rule(c.bolt_dx - 5.0 / math.sqrt(3) >= c.btn_x + 3.5 + 0.5,
-         f"floor-bolt nuts clear of the button bodies ({c.bolt_dx - 5.0 / math.sqrt(3) - c.btn_x - 3.5:.1f} mm)")
+    rule(c.bolt_dx >= c.btn_x + 3.5 + 0.5,
+         f"floor bolts outside the button holes (x = +/-{c.bolt_dx:.1f}); bolt the holder down before fitting the buttons")
+    rule(c.btn_z - 3.5 - (c.floor_top + HOLDER_FOOT_T) >= 1.0,
+         f"floor-bolt nuts and bolt ends (flush with the foot top) below the button bodies "
+         f"({c.btn_z - 3.5 - c.floor_top - HOLDER_FOOT_T:.1f} mm)")
+    trap_r = (M25_NUT_AF + TRAP_PLAY) / math.sqrt(3)
+    rule(c.bolt_dx + trap_r <= min(-c.foot_x0, c.foot_x1) - 1.5,
+         f"nut traps >= 1.5 mm inside the foot's ends ({min(-c.foot_x0, c.foot_x1) - c.bolt_dx - trap_r:.1f} mm)")
     for nv, label in ((False, "std"), (True, "nvme")):
         lig = c.opening(nv)[0] - (c.btn_x + hole_r)
         rule(lig >= 3.0, f"{label}: panel between the red button hole and the port opening {lig:.1f} mm >= 3")
@@ -1052,7 +1089,7 @@ def build(c: Cfg, root):
             f"| Overall incl. bought parts (W x D x H) | {bb[3]-bb[0]:.1f} x {depth:.1f} x {bb[5]-bb[2]:.1f} |",
             f"| OLED window (lit area centred on x = 0) | {c.window_w:.1f} x {c.window_h:.1f} at z {c.oled_z:.2f} (panel middle {c.zmid:.2f}) |",
             f"| Buttons (panel hole {c.btn_panel_hole:g}, mounted in the holder) | blue x = {-c.btn_x:g}, red x = {c.btn_x:g}, z {c.btn_z:.2f} |",
-            f"| OLED + button holder | plate x {c.holder_x0:.1f} ... {c.holder_x1:.1f}, z up to {c.holder_top:.1f}, {c.holder_d:.1f} thick; foot x {c.foot_x0:.1f} ... {c.foot_x1:.1f}; floor bolts x = +/-{c.bolt_dx:.1f} |",
+            f"| OLED + button holder | plate and foot x {c.holder_x0:.1f} ... {c.holder_x1:.1f}, z up to {c.holder_top:.1f}, {c.holder_d:.1f} thick; buttons in a {c.btn_web:g} mm web, {c.btn_cbore:g} mm counterbore; floor bolts x = +/-{c.bolt_dx:.1f} |",
             f"| Port opening std (x0, z0, x1, z1) | {ps[0]:.1f}, {ps[1]:.1f}, {ps[2]:.1f}, {ps[3]:.1f} |",
             f"| Port opening nvme / jon | {pn[0]:.1f}, {pn[1]:.1f}, {pn[2]:.1f}, {pn[3]:.1f} |",
             f"| Pi PCB underside above the floor top: std / jon | {c.pi_lift:g} / {c.pi_lift_nvme:g} |",

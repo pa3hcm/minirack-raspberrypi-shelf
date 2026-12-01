@@ -238,6 +238,8 @@ A 1U, 10" shelf for the minirack, 150 mm deep in total (front panel 4 mm + floor
 
 - **Height:** the display sits 7.7 mm above the panel's middle (21.8 mm), with the buttons below it. As a group (11–33 mm) they are centred on the panel.
 - **Panel holes:** the buttons pass through 12 mm holes, 3 mm apart; they are mounted only in the holder behind the panel.
+- **Button mounting:** the switches are made for panels up to 2 mm thick, so each button clamps a 1.5 mm web at the front of the holder plate (7.2 mm hole). From the back, an 11 mm counterbore (at least 10 mm, and wide enough for the 10.4 mm nut) takes the nut.
+- **OLED holder:** plate and foot are equally wide. It prints standing on its foot, as installed: the pocket ceilings are 45° ramps, so the rim above the display widens towards the top. The button holes are plain round holes. No supports are needed.
 - **Window:** widened to 27 mm so its ends line up with the outer edges of the two button holes. The lit area is 22.4 mm; the rest shows the dark edge of the glass.
 - **Automatic layout:** the generator computes these heights. The buttons sit as low as the holder's foot allows, and the display just high enough that the 12 mm holes stay below the OLED board. They change automatically when you measure the button nut.
 
@@ -287,9 +289,11 @@ To open the 3D model, open [assembly/viewer.html](assembly/viewer.html) in a bro
 | Floor | 3 | 4 mm plywood | `laser/part_floor.*` |
 | Floor, disk (rbackup) | 1 | 4 mm plywood | `laser/part_floor_disk.*` |
 | Side wall (tapered gusset) | 8 | 4 mm plywood | `laser/part_side_wall.*` |
-| OLED + button holder (L-shaped) | 4 | PETG, front face on the bed, no supports | `print/oled_holder.stl` |
+| OLED + button holder (L-shaped) | 4 | PETG, standing on its foot (as installed), no supports | `print/oled_holder.stl` |
 | Disk cradle, front / rear (rbackup) | 1 + 1 | PETG, flat on the bed as shown, no supports | `print/disk_cradle_front.stl`, `print/disk_cradle_rear.stl` |
 | Disk clamp bar (rbackup) | 2 | PETG, flat on the bed | `print/disk_clamp_bar.stl` |
+
+**Floors cut before 2026-12-01** have the OLED holder's bolt holes at x = ±17.2 mm. The current holder bolts at x = ±12.6 mm, 14 mm behind the front panel: drill two 2.9 mm holes there. The floor is solid at those spots, and the old holes don't get in the way.
 
 All laser parts are nested on two 600 × 400 sheets: `laser/sheet_4mm_1` and `laser/sheet_4mm_2` (SVG + DXF, kerf-compensated). [assembly/fit_report.md](assembly/fit_report.md) lists every dimension and design-rule check.
 
@@ -309,8 +313,8 @@ All screws, nuts and standoffs are **M2.5**: one size for the whole shelf.
 
 1. **Cut and test-fit** the laser parts. The floor's front tabs go into the front panel, and the side walls' tabs into the floor and the panel. Glue them.
 2. **Fit the OLED** into the L-shaped holder, pins on the right (towards the Pi).
-3. **Mount the buttons in the holder**, blue on the left and red on the right: each one goes in from the front of the holder, with its nut on the back. The buttons are fixed only to the holder.
-4. **Mount the holder.** Hold it against the back of the front panel, so the button caps pass through the panel's 12 mm holes and the OLED glass sits behind the window. Drop an M2.5 nut into each hex trap on top of the foot, then bolt the foot to the floor with 2 × M2.5 × 8 from below; the traps hold the nuts while you tighten. This presses the OLED against the panel. If the text shows upside down, set `OLED_ROTATE: 2` in `docker-compose.yml`.
+3. **Mount the holder** before the buttons: the floor bolts sit just below the button bodies. Hold it against the back of the front panel, so the OLED glass sits behind the window and the holder's button holes line up with the panel's 12 mm holes. Drop an M2.5 nut into each hex trap on top of the foot, then bolt the foot to the floor with 2 × M2.5 × 8 from below; the traps hold the nuts while you tighten. This presses the OLED against the panel.
+4. **Mount the buttons**, blue on the left and red on the right: push each one in from the front, through the panel hole and the holder. From behind, put the nut into the counterbore and hold it there while you turn the button from the front to tighten it. The buttons are fixed only to the holder, so you can swap one without taking the holder out. If the text shows upside down, set `OLED_ROTATE: 2` in `docker-compose.yml`.
 5. **Mount the Pi** on its standoffs, ports into the opening. Then mount the input board on its nylon standoffs behind the Pi.
 6. **rbackup only, the USB disk:**
    - Slide an M2.5 nut into the slot on the side of each cradle post.
@@ -328,7 +332,7 @@ cd generator && .venv/bin/python shelf.py && .venv/bin/python render_png.py ../a
 The venv needs `manifold3d`, `numpy` and `ezdxf` (`requirements.txt`). The fit check reads `../minirack/generator/minirack.py` (read-only), so clone [minirack](https://github.com/pa3hcm/minirack) next to this repository. Every builder measurement is a parameter with a CLI flag (`--help`); the ones marked MEASURE in `shelf.py` are guesses until checked:
 - OLED lit-area size and offset (the 38 × 12 mm board size is measured)
 - OLED glass width (assumed 30 mm; the 27 mm window must stay inside it)
-- button collar/cap diameter and height in front of the mounting face (must pass the 12 mm hole and reach through the 4 mm panel), nut size, depth and thread length (the holder plate at the buttons is thread − nut − 1 mm, at most 6.3 mm). The nut size also sets how high the buttons and display sit
+- button collar/cap diameter and height in front of the mounting face (must pass the 12 mm hole and reach through the 4 mm panel), nut size, depth and thread length (the buttons clamp a 1.5 mm web, `--btn-web`; the counterbore behind it is at least 10 mm and nut + 0.6 mm, `--btn-cbore`). The nut size also sets how high the buttons and display sit
 - port overhang
 - jon's lift
 
