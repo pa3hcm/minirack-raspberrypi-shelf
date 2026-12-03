@@ -80,8 +80,9 @@ def main(out: str) -> None:
     for i, (label, img) in enumerate(items):
         x, y = i % per_row * cell_w + PAD, i // per_row * cell_h + PAD
         d.text((x, y), label, fill=(200, 200, 200))
-        big = img.resize((img.width * SCALE, img.height * SCALE), Image.NEAREST).convert("RGB")
-        big = Image.eval(big, lambda v: v and 255)  # lit pixels white
+        # the app's 1-bit Bitmap -> Pillow (this dev tool still uses Pillow; the app doesn't)
+        lit = Image.frombytes("L", img.size, bytes(255 if v else 0 for v in img.px))  # lit pixels white
+        big = lit.resize((img.width * SCALE, img.height * SCALE), Image.NEAREST).convert("RGB")
         d.rectangle([x - 2, y + 12, x + big.width + 1, y + 14 + big.height + 1], outline=(90, 90, 100))
         sheet.paste(big, (x, y + 14))
     sheet.save(out)

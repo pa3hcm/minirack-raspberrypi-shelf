@@ -12,13 +12,15 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
 | README pictures of the case | [generator/render_png.py](generator/render_png.py) | `docs/img/shelf_*.png`, `in_rack.png` |
 | Wiring diagram | [generator/wiring.py](generator/wiring.py) (stdlib only) | `docs/img/wiring.svg` |
 | Input board build drawing | [generator/input_board.py](generator/input_board.py) (stdlib only) | `docs/img/input_board.svg` |
-| Display software | [software/](software/) | Docker image |
+| Display software | [software/](software/) + [.github/workflows/oled-status.yml](.github/workflows/oled-status.yml) | Docker image `pa3hcm/oled-status` on Docker Hub (arm64 + arm/v7) |
 
 - **Never hand-edit generated files.** Regenerate (README §7):
   ```bash
   cd generator && .venv/bin/python shelf.py && .venv/bin/python render_png.py ../assembly ../docs/img && python3 wiring.py && python3 input_board.py
   ```
 - **Generator dependencies:** only `manifold3d`, `numpy`, `ezdxf` and the standard library.
+- **Display software:** keep the container small and light on memory (owner). The app uses only the Python standard library at runtime, plus `gpiod` (libgpiod v2) for the button; the image is Alpine + `python3`, `py3-libgpiod`, `tzdata`, with no pip. The SSD1306 is driven directly over `/dev/i2c-N` (`app/display.py`), the Docker API is plain HTTP (`app/collectors/docker_status.py`), and pages draw on `app/bitmap.py`, not Pillow. Pillow is only a dev dependency of `tools/preview.py`.
+- **Container workflow:** [.github/workflows/oled-status.yml](.github/workflows/oled-status.yml) runs the tests, then builds `linux/arm64,linux/arm/v7` and pushes to Docker Hub `pa3hcm/oled-status` (secret `DOCKERHUB_TOKEN`). Actions are pinned to commit SHAs with the version in a comment; check it with actionlint.
 - **Parameters:** builder measurements and preferences go in `DEFAULTS`, each with a CLI flag. Derived values are computed in `Cfg`.
 - **License:** the whole repository is CC BY-NC 4.0 (owner's decision). `LICENSE` holds the official legal code exactly as Creative Commons publishes it; don't edit it, and put the copyright line in README §8 instead. GitHub shows this license as "Other" because it doesn't auto-detect CC BY-NC; that is expected, so don't try to fix it by changing `LICENSE`. Hand-written source files (Python, Dockerfile, compose) start with `SPDX-FileCopyrightText` and `SPDX-License-Identifier: CC-BY-NC-4.0` comments. Don't copy third-party files into the repository unless their license allows it under these terms, and name them in README §8.
 - **Public repository:** this repo is public on GitHub (`pa3hcm/minirack-raspberrypi-shelf`). Never commit secrets (passwords, tokens, keys, `software/host.env`); host-specific `.env` files in `software/hosts/` hold only check settings. Keep host details (versions, services, storage, survey results) out of the repository: the owner considers them private. The fit check expects `../minirack` (github.com/pa3hcm/minirack) checked out next to this repository.

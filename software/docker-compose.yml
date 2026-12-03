@@ -1,13 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Ernest Neijenhuis
 # SPDX-License-Identifier: CC-BY-NC-4.0
-# Run on each Pi:
+# Run on each Pi (the image is built by GitHub Actions for arm64 and arm/v7):
 #   cp hosts/<this-pi>.env host.env
-#   docker compose up -d --build
+#   docker compose pull && docker compose up -d
+# Or build it on the Pi instead: docker compose up -d --build
 # Host setup (I2C on, i2c-dev loaded) is in ../README.md.
 services:
   oled-status:
-    build: .
-    image: oled-status:latest
+    image: pa3hcm/oled-status:latest   # pin a version tag (e.g. 1.0) once there is one
+    build: .                           # only used with --build
     container_name: oled-status
     restart: unless-stopped
     network_mode: host            # hostname, IP, interfaces and 127.0.0.1 services are the Pi's own

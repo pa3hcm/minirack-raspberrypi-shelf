@@ -10,7 +10,7 @@ A 1U shelf for the [minirack](https://github.com/pa3hcm/minirack) that holds a R
 
 | Part | State |
 |---|---|
-| Status display software ([software/](software/)) | written and tested on a PC; checks dry-run on jon; not yet run as a container on a Pi |
+| Status display software ([software/](software/)) | written and tested on a PC; checks dry-run on jon; image built by GitHub Actions; not yet run on a Pi |
 | Electronics | wiring diagram and parts list done (§1); nothing built yet |
 | Case (§7) | designed: laser and print files generated, fit check PASS in every U of every minirack height; nothing built yet |
 
@@ -107,13 +107,18 @@ i2cdetect -y 1
 
 ## 3. Run it
 
-Copy the `software/` folder to the Pi, choose that Pi's checks, and start it:
+Copy the `software/` folder to the Pi (only `docker-compose.yml` and `hosts/` are needed), choose that Pi's checks, and start it:
 ```bash
 cp hosts/jon.env host.env
 ```
 ```bash
-docker compose up -d --build
+docker compose pull && docker compose up -d
 ```
+
+The image [`pa3hcm/oled-status`](https://hub.docker.com/r/pa3hcm/oled-status) on Docker Hub is built by GitHub Actions ([.github/workflows/oled-status.yml](.github/workflows/oled-status.yml)) for `linux/arm64` and `linux/arm/v7`, so it runs on a Pi 4 or 5 with a 64-bit or 32-bit OS. It is about 50 MB and uses about 15 MB of RAM: Alpine with only `python3`, the libgpiod bindings and `tzdata`; the app itself needs nothing beyond the Python standard library. To build it on the Pi instead, run `docker compose up -d --build`.
+
+- **Tags:** every push to `main` that changes `software/` publishes `latest` and `sha-<commit>`; a git tag `v1.2.3` publishes `1.2.3` and `1.2`. Pull requests are tested and built, but not pushed.
+- **Docker Hub login:** the workflow needs the repository secret `DOCKERHUB_TOKEN`, a Docker Hub access token of `pa3hcm` with Read & Write access (Docker Hub → Account settings → Personal access tokens; then GitHub → Settings → Secrets and variables → Actions).
 
 This starts two containers:
 - `oled-status` runs the display.
@@ -207,7 +212,7 @@ Shared settings go in `docker-compose.yml`, per-Pi checks in `hosts/<pi>.env`.
 
 ## 6. Development
 
-You need Python 3.11+ with `luma.oled`, `docker` and `pytest`. Run these in `software/`:
+The app uses only the Python 3.11+ standard library (plus the libgpiod bindings for the button, optional on a PC). You need `pytest` for the tests and Pillow for `tools/preview.py`. Run these in `software/`:
 
 ```bash
 python -m pytest tests
@@ -353,4 +358,4 @@ As long as you:
 
 This summary is not a substitute for the [license itself](LICENSE). If you want to use the design commercially, open an issue to ask.
 
-Third-party software is not part of this repository and keeps its own license: the 3D viewer loads [three.js](https://threejs.org/) (MIT) from a CDN at runtime; the generator's Python dependencies (`manifold3d`, `numpy`, `ezdxf`) and the display software's dependencies (`luma.oled`, `docker`, libgpiod, the Alpine base image, docker-socket-proxy) are installed separately.
+Third-party software is not part of this repository and keeps its own license: the 3D viewer loads [three.js](https://threejs.org/) (MIT) from a CDN at runtime; the generator's Python dependencies (`manifold3d`, `numpy`, `ezdxf`) and the display container's contents (the Alpine base image with Python and libgpiod) and docker-socket-proxy are installed separately.

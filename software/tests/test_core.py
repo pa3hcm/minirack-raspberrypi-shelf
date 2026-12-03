@@ -402,3 +402,122 @@ def test_button_undims_at_night(app, monkeypatch):
     app.wake(t + 500)                      # e.g. an alert wakes it: dimmed again at night
     app.step(t + 500)
     assert app.disp.contrast_level == app.cfg.night_contrast
+
+
+# ------------------------------------------------------------------ bitmap + SSD1306 packing (no Pillow)
+def test_bitmap_ssd1306_pages_and_paste(tmp_path):
+    from app.bitmap import Bitmap
+
+    bm = Bitmap(128, 32)
+    px = bm.load()
+    px[0, 0] = 1      # page 0, column 0, bit 0
+    px[5, 9] = 1      # page 1, column 5, bit 1
+    px[127, 31] = 1   # page 3, column 127, bit 7
+    pages = bm.ssd1306_pages()
+    assert len(pages) == 512
+    assert pages[0] == 0x01 and pages[128 + 5] == 0x02 and pages[3 * 128 + 127] == 0x80
+    assert sum(1 for b in pages if b) == 3
+
+    out = Bitmap(128, 32)
+    out.paste(bm, (1, 1))                  # burn-in shift: the corner pixel falls off
+    assert out[1, 1] == 1 and out[6, 10] == 1 and sum(out.px) == 2
+    assert bm.rotated180()[127, 31] == 1
+
+    p = tmp_path / "f.png"
+    bm.save(p)
+    data = p.read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n" and b"IHDR" in data and data.endswith(b"IEND\xaeB`\x82")
+
+
+# ------------------------------------------------------------------ Docker API client (stdlib, no SDK)
+def _fake_docker_api(handler_cls_base):
+    import json as _json
+
+    class H(handler_cls_base):
+        def do_GET(self):  # noqa: N802
+            body = {"/version": {"Version": "29.9.3"},
+                    "/containers/json?all=1": [
+                        {"Names": ["/web"], "State": "running", "Status": "Up 1 hour"},
+                        {"Names": ["/db"], "State": "running", "Status": "Up 2 hours (unhealthy)"}],
+                    }.get(self.path)
+            self.send_response(200 if body is not None else 404)
+            self.end_headers()
+            if body is not None:
+                self.wfile.write(_json.dumps(body).encode())
+
+        def log_message(self, *a):
+            pass
+    return H
+
+
+def test_docker_collector_over_tcp():
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    from app.collectors.docker_status import DockerCollector
+
+    srv = HTTPServer(("127.0.0.1", 0), _fake_docker_api(BaseHTTPRequestHandler))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        st = DockerCollector(base_url=f"tcp://127.0.0.1:{srv.server_address[1]}", ignore=set()).collect()
+        assert st.ok and st.version == "29.9.3" and (st.running, st.total) == (2, 2)
+        assert [(p.name, p.kind) for p in st.problems] == [("db", "unhealthy")]
+    finally:
+        srv.shutdown()
+
+
+def test_docker_collector_over_unix_socket(tmp_path):
+    import socketserver
+    import threading
+    from http.server import BaseHTTPRequestHandler
+
+    from app.collectors.docker_status import DockerCollector
+
+    class UnixHTTP(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
+        daemon_threads = True
+
+    class Handler(_fake_docker_api(BaseHTTPRequestHandler)):
+        def address_string(self):
+            return "unix"
+
+    sock = str(tmp_path / "docker.sock")
+    srv = UnixHTTP(sock, Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        st = DockerCollector(base_url=f"unix://{sock}", ignore=set()).collect()
+        assert st.ok and (st.running, st.total) == (2, 2)
+    finally:
+        srv.shutdown()
+    bad = DockerCollector(base_url="unix:///nonexistent.sock", ignore=set()).collect()
+    assert not bad.ok and bad.error
+
+
+def test_ssd1306_driver_writes(monkeypatch):
+    """The stdlib I2C driver: init sequence, 512-byte frame, contrast, rotate 180."""
+    from app import display as d
+    from app.bitmap import Bitmap
+
+    writes, ioctls = [], []
+    monkeypatch.setattr(d.os, "open", lambda path, flags: 7)
+    monkeypatch.setattr(d.os, "write", lambda fd, b: writes.append(bytes(b)) or len(b))
+    monkeypatch.setattr(d.os, "close", lambda fd: None)
+    monkeypatch.setattr(d.fcntl, "ioctl", lambda fd, req, arg: ioctls.append((req, arg)))
+
+    disp = d.Display(128, 32, "ssd1306", 1, 0x3C, 0)
+    assert disp.open() and ioctls == [(d.I2C_SLAVE, 0x3C)]
+    init = writes[0]
+    assert init[0] == 0x00 and init[1] == 0xAE and bytes([0xA8, 31]) in init and bytes([0xA1, 0xC8]) in init
+    assert writes[-1] == b"\x00\xaf"                       # display on after clearing
+    writes.clear()
+    img = Bitmap(128, 32)
+    img.load()[0, 0] = 1
+    disp.show(img)
+    assert writes[0] == bytes([0x00, 0x21, 0, 127, 0x22, 0, 3])
+    assert writes[1][0] == 0x40 and len(writes[1]) == 513 and writes[1][1] == 0x01
+    disp.contrast(40)
+    assert writes[-1] == bytes([0x00, 0x81, 40])
+
+    writes.clear()
+    flipped = d.Display(128, 32, "ssd1306", 1, 0x3C, 2)
+    assert flipped.open() and bytes([0xA0, 0xC0]) in writes[0]
+    assert not d.Display(128, 32, "ssd1306", 1, 0x3C, 1).open()   # 90 degrees: not on 128x32
