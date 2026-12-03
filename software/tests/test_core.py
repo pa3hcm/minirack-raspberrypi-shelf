@@ -157,7 +157,13 @@ def app(tmp_path, monkeypatch):
     monkeypatch.setenv("BUTTON_GPIO", "")
     monkeypatch.setenv("SCREEN_TIMEOUT", "30")
     monkeypatch.setenv("NIGHT_HOURS", "")
-    a = App(Config())
+    # The timers start at time.monotonic() (uptime). Pin it far above the test
+    # times, so the tests don't depend on how long the machine has been up
+    # (a fresh CI runner is often up < 1000 s).
+    import app.main as main_mod
+    with monkeypatch.context() as m:
+        m.setattr(main_mod.time, "monotonic", lambda: 1e6)
+        a = App(Config())
     a.host, a.docker = FakeHost(), FakeDocker()
     a.disp.open()
     return a
