@@ -331,7 +331,7 @@ cd generator && .venv/bin/python shelf.py && .venv/bin/python render_png.py ../a
 ```
 
 The venv needs `manifold3d`, `numpy` and `ezdxf` (`requirements.txt`). The fit check reads `../minirack/generator/minirack.py` (read-only), so clone [minirack](https://github.com/pa3hcm/minirack) next to this repository. Every builder measurement is a parameter with a CLI flag (`--help`); the ones marked MEASURE in `shelf.py` are guesses until checked:
-- OLED lit-area size and offset (the 38 × 12 mm board size is measured)
+- OLED lit-area size and offset (board 39 × 12 mm: measured 38, widened to 39 after the first print was 1 mm too tight; the extra mm is on the pin side)
 - OLED glass width (assumed 30 mm; the 27 mm window must stay inside it)
 - button nut size (assumed 10.4 mm across corners, 2 mm thick; it must fit the 12 mm panel hole). The other button dimensions come from [Conrad's drawing](https://www.conrad.com/en/p/tru-components-tc-15283060-pushbutton-250-v-ac-1-a-1-x-off-on-momentary-o-x-h-9-5-mm-x-29-mm-1-pc-s-bulk-3820765.html) of the TC-15283060 in the same series: M7 × 0.75 thread 6 mm, Ø9.5 body 10 mm + solder lugs 6.5 mm, Ø6 plunger + cap 6.5 mm in front of the thread. The buttons clamp a 1.5 mm web (`--btn-web`) with an 11 mm counterbore behind it (`--btn-cbore`), which also sets how high the buttons and display sit
 - port overhang
