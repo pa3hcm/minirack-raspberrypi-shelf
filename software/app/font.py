@@ -10,7 +10,7 @@ row 7 (descenders). A character cell is 6 x 8 px
 
 from __future__ import annotations
 
-from PIL import Image
+from .bitmap import Bitmap
 
 CELL_W, CELL_H = 6, 8
 
@@ -59,7 +59,7 @@ def text_width(text: str, scale: int = 1) -> int:
     return len(text) * CELL_W * scale
 
 
-def draw_text(img: Image.Image, x: int, y: int, text: str, scale: int = 1, fill: int = 1) -> None:
+def draw_text(img: Bitmap, x: int, y: int, text: str, scale: int = 1, fill: int = 1) -> None:
     """Draw `text` with its top-left at (x, y). `fill=0` draws dark on light."""
     px = img.load()
     w, h = img.size

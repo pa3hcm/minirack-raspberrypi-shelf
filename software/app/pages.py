@@ -8,7 +8,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from PIL import Image
+from .bitmap import Bitmap
 
 from .collectors.docker_status import DockerStatus
 from .collectors.host import HostStatus
@@ -215,9 +215,9 @@ PAGES = {name: _fitted(fn) for name, fn in {
 BASE_PAGES = ["host", "docker", "system", "info"]
 
 
-def render(lines: list[Line]) -> Image.Image:
+def render(lines: list[Line]) -> Bitmap:
     """Draw 4 lines into a 1-bit 128x32 image."""
-    img = Image.new("1", SIZE, 0)
+    img = Bitmap(*SIZE)
     for i, line in enumerate(lines[: SIZE[1] // CELL_H]):
         draw_text(img, 0, i * CELL_H, fit(line.text))
     return img

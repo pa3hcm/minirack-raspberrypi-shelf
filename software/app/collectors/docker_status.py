@@ -9,9 +9,13 @@ CONTAINERS and INFO/VERSION.
 
 from __future__ import annotations
 
+import http.client
+import json
 import os
 import re
+import socket
 from dataclasses import dataclass, field
+from urllib.parse import urlparse
 
 IGNORE_LABEL = "oled-status.ignore"
 
@@ -79,27 +83,47 @@ class DockerCollector:
         self.base_url = base_url or os.environ.get("DOCKER_HOST", "unix:///var/run/docker.sock")
         env_ignore = {n.strip() for n in os.environ.get("DOCKER_IGNORE", "").split(",") if n.strip()}
         self.ignore = ignore if ignore is not None else env_ignore
-        self._api = None
         self._version: str | None = None
 
-    def _client(self):
-        if self._api is None:
-            import docker  # imported lazily so the rest runs without the SDK
-
-            self._api = docker.APIClient(base_url=self.base_url, timeout=5)
-        return self._api
+    def _get(self, path: str):
+        """GET a Docker Engine API path, return the decoded JSON (stdlib only)."""
+        u = urlparse(self.base_url)
+        if u.scheme == "unix":
+            conn = _UnixHTTPConnection(u.path, timeout=5)
+        elif u.scheme in ("tcp", "http"):
+            conn = http.client.HTTPConnection(u.hostname or "127.0.0.1", u.port or 2375, timeout=5)
+        else:
+            raise ValueError(f"unsupported DOCKER_HOST {self.base_url!r} (use tcp:// or unix://)")
+        try:
+            conn.request("GET", path, headers={"Host": "docker"})
+            r = conn.getresponse()
+            body = r.read()
+            if r.status != 200:
+                raise ConnectionError(f"HTTP {r.status}")
+            return json.loads(body)
+        finally:
+            conn.close()
 
     def collect(self) -> DockerStatus:
         try:
-            api = self._client()
             if self._version is None:
-                self._version = api.version().get("Version")
-            running, total, problems = summarize(api.containers(all=True), self.ignore)
+                self._version = self._get("/version").get("Version")
+            running, total, problems = summarize(self._get("/containers/json?all=1"), self.ignore)
             return DockerStatus(True, None, self._version, running, total, problems)
         except Exception as e:  # noqa: BLE001 - any failure just shows "n/a"
-            self._api = None
             self._version = None
             return DockerStatus(ok=False, error=type(e).__name__)
+
+
+class _UnixHTTPConnection(http.client.HTTPConnection):
+    def __init__(self, path: str, timeout: float = 5):
+        super().__init__("localhost", timeout=timeout)
+        self.unix_path = path
+
+    def connect(self) -> None:
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(self.unix_path)
 
 
 if __name__ == "__main__":
