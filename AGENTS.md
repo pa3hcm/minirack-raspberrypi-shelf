@@ -142,7 +142,7 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
 
 ## 7. Open assumptions (MEASURE)
 
-- **OLED module:** PCB 38 × 12 mm (measured). Still to measure: glass 30 mm wide starting 1.8 mm from the PCB end away from the pins, lit area 22.4 × 5.6 mm, lit-area centre 3 mm from the PCB centre (away from the pins), glass + PCB 2.8 mm.
+- **OLED module:** PCB 39 × 12 mm (measured 38, but the first print was 1 mm too tight; widened on the pin side so the glass and window stay put). Still to measure: glass 30 mm wide starting 1.8 mm from the PCB end away from the pins, lit area 22.4 × 5.6 mm, lit-area centre 16 mm from the PCB end away from the pins, glass + PCB 2.8 mm.
 - **Buttons:** inserted from the back, nut on the front (owner). Clamping range up to 2 mm (owner). From [Conrad's drawing](https://www.conrad.com/en/p/tru-components-tc-15283060-pushbutton-250-v-ac-1-a-1-x-off-on-momentary-o-x-h-9-5-mm-x-29-mm-1-pc-s-bulk-3820765.html) of the TC-15283060 (same series, assumed identical to the blue/red ones): M7 × 0.75 thread 6 mm in front of the shoulder, Ø9.5 body 10 mm + solder lugs 6.5 mm behind it, Ø6 plunger 3.5 + cap 3 mm in front of the thread, panel cut-out 7 mm. Still to measure: the nut (assumed 10.4 mm across corners, 2 mm thick).
 - **Pi:** the ports stick out 3.0 mm past the PCB edge; tallest port 16 mm.
 - **jon:** the Pi's underside sits 14 mm above the shelf floor on the NVMe base.

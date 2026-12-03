@@ -73,11 +73,11 @@ DEFAULTS = dict(
     gpio_plug_h=16.5,      # top of the Dupont housings on the GPIO header, above the PCB top
     cooler_h=11.0,         # heatsink / Pi 5 Active Cooler above the PCB top
     # OLED 0.91" 128x32 module (pins on the right end, towards the Pi)
-    oled_pcb_w=38.0,       # module PCB (measured by the owner)
+    oled_pcb_w=39.0,       # module PCB (owner: 38 measured, 1 mm too tight in the first print)
     oled_pcb_h=12.0,
     oled_active_w=22.4,    # lit area
     oled_active_h=5.6,
-    oled_active_dx=-3.0,   # lit-area centre relative to the PCB centre (- = away from the pins) <-- MEASURE
+    oled_active_dx=-3.5,   # lit-area centre relative to the PCB centre (- = away from the pins); the extra mm is on the pin side <-- MEASURE
     oled_stack=2.8,        # glass + PCB thickness
     oled_glass_w=30.0,     # glass width; starts 1.8 mm from the PCB end away from the pins <-- MEASURE
     # buttons TRU COMPONENTS TC-MT250ABL (blue) / TC-MT250ART (red), M7 thread
