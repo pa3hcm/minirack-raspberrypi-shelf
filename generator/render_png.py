@@ -70,8 +70,8 @@ def write_png(path, a):
 
 COLS = {
     "front_panel": "#c99a66", "floor": "#d8b48a", "side_walls": "#cfa77a", "oled_holder": "#3d7fb8",
-    "oled": "#1c2a44", "buttons": "#8a8f96", "pi": "#2f7d46", "pi_standoffs": "#c8a54a",
-    "input_board": "#a8873f", "board_standoffs": "#eeeeee",
+    "oled": "#1c2a44", "buttons": "#8a8f96", "btn_cap_black": "#1b1b1b", "btn_cap_red": "#c0392b", "pi": "#2f7d46", "pi_standoffs": "#c8a54a",
+    "input_board": "#a8873f", "board_standoffs": "#eeeeee", "engraving": "#2b1d12", "j1_plug": "#2f9a5a",
 }
 RACK = {"side_left": "#d8b48a", "side_right": "#d8b48a", "bottom": "#e2c29b", "rear": "#cfa77a",
         "rail_left": "#3a3d40", "rail_right": "#3a3d40", "clips": "#3d7fb8", "feet": "#3d7fb8"}
@@ -94,18 +94,25 @@ if __name__ == "__main__":
     render(list(unit.values()), (-0.6, -1, -0.8), Z, out=os.path.join(outdir, "shelf_rear.png"))
     render(list(unit.values()), (0, 1, 0), Z, W=1400, H=300, out=os.path.join(outdir, "shelf_front.png"))
     render(list(unit.values()), (0.0001, 0.0001, -1), (0, 1, 0), W=1000, H=700, out=os.path.join(outdir, "shelf_top.png"))
-    jon = dict(unit)
-    jon.update(_load(asm, "asm_", {"front_panel_nvme": COLS["front_panel"], "pi_nvme": COLS["pi"]}))
-    jon.pop("front_panel"); jon.pop("pi")
-    render(list(jon.values()), (0, 1, 0), Z, W=1400, H=300, out=os.path.join(outdir, "shelf_front_jon.png"))
-    # rbackup: the shelf with the USB disk and its printed clamp
+    # versions in the owner's order: Pi 4 (above), Pi 4 with USB storage, Pi 5, Pi 5 with NVMe
     disk = dict(unit)
-    disk.pop("front_panel"); disk.pop("floor")
-    disk.update(_load(asm, "asm_disk_", {"front_panel": COLS["front_panel"], "floor": COLS["floor"],
+    disk.pop("front_panel"); disk.pop("floor"); disk.pop("engraving", None); disk.pop("pi")
+    disk.update(_load(asm, "asm_disk_", {"front_panel": COLS["front_panel"], "engraving": COLS["engraving"], "pi": COLS["pi"], "floor": COLS["floor"],
                                         "disk_cradles": "#3d7fb8", "disk_bars": "#3d7fb8", "usb_disk": "#4a4f57"}))
     render(list(disk.values()), (0.75, 1, -0.6), Z, out=os.path.join(outdir, "shelf_disk_iso.png"))
     render(list(disk.values()), (0, 1, 0), Z, W=1400, H=300, out=os.path.join(outdir, "shelf_front_disk.png"))
     render(list(disk.values()), (0.0001, 0.0001, -1), (0, 1, 0), W=1000, H=700, out=os.path.join(outdir, "shelf_top_disk.png"))
+    pi5 = dict(unit)
+    pi5.pop("front_panel"); pi5.pop("pi"); pi5.pop("engraving", None)
+    pi5.update(_load(asm, "asm_std5_", {"front_panel": COLS["front_panel"], "engraving": COLS["engraving"], "pi": COLS["pi"]}))
+    render(list(pi5.values()), (0.75, 1, -0.6), Z, out=os.path.join(outdir, "shelf_pi5_iso.png"))
+    render(list(pi5.values()), (0, 1, 0), Z, W=1400, H=300, out=os.path.join(outdir, "shelf_front_pi5.png"))
+    nvme = dict(unit)
+    nvme.pop("front_panel"); nvme.pop("pi"); nvme.pop("engraving", None)
+    nvme.update(_load(asm, "asm_", {"front_panel_nvme": COLS["front_panel"], "pi_nvme": COLS["pi"],
+                                    "engraving_nvme": COLS["engraving"]}))
+    render(list(nvme.values()), (0.75, 1, -0.6), Z, out=os.path.join(outdir, "shelf_nvme_iso.png"))
+    render(list(nvme.values()), (0, 1, 0), Z, W=1400, H=300, out=os.path.join(outdir, "shelf_front_pi5_nvme.png"))
     rack = _load(asm, "rack_", RACK)
     rack.update({k: v for k, v in _load(asm, "rack_unit_", COLS).items()})
     render(list(rack.values()), (0.75, 1, -0.6), Z, out=os.path.join(outdir, "in_rack.png"))

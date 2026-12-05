@@ -4,7 +4,7 @@
 """
 minirack-raspberrypi-shelf - 1U shelf for a Raspberry Pi 4/5 in the minirack.
 
-Front panel, left to right: blue display button, 128x32 OLED (centred), red
+Front panel, left to right: black display button, 128x32 OLED (centred), red
 reset/power button, then the Pi's USB/Ethernet ports. The Pi sits on the right,
 ports flush with the panel front; the 5 V input board sits behind the Pi with its
 screw terminal facing the open rear. Structure is 4 mm laser-cut plywood; only the
@@ -12,13 +12,16 @@ OLED holder is printed (0.91" OLED modules have no mounting holes): an L-shaped
 bracket whose foot is bolted to the floor, pressing the module against the panel.
 
 Two front-panel variants are generated:
-  std   bare Pi 4 / Pi 5 on standoffs (pooky, vpn, rbackup)
-  nvme  Pi 5 raised on an NVMe base board under the Pi (jon)
+  std   Pi 4: bare Pi on standoffs
+  disk  Pi 4 with USB storage: std + a USB disk front left (own front panel and floor)
+  std5  Pi 5: as std, Pi 5 lettering
+  nvme  Pi 5 with NVMe: Pi 5 raised on an NVMe base board under the Pi
 
 Generates:
-  ../laser/*.svg, *.dxf      cut files (each part + nested 600 x 400 sheets), kerf-compensated
+  ../laser/*.svg, *.dxf      cut files (each part + nested 600 x 400 sheets), kerf-compensated;
+                             front-panel lettering as filled shapes (SVG black fill, DXF layer ENGRAVE)
   ../print/*.stl             printed parts in print orientation
-  ../assembly/*.stl          the shelf assembled (std variant), plus the jon variant front panel
+  ../assembly/*.stl          the shelf assembled (std variant), plus the other versions' differing parts
   ../assembly/viewer.html    interactive 3D viewer
   ../assembly/fit_report.md  dimensions, design rules, fit in the minirack at every U
 
@@ -38,7 +41,7 @@ import struct
 import sys
 
 import numpy as np
-from manifold3d import CrossSection, Manifold, OpType, JoinType
+from manifold3d import CrossSection, FillRule, Manifold, OpType, JoinType
 
 # --------------------------------------------------------------------------- #
 # 10" rack standard and the minirack interface
@@ -50,7 +53,7 @@ RAIL_OPENING = 220.5                 # minirack: clear width between the rails
 U_TOP = U - 0.4                      # z of the next U boundary above
 OPENING_MAX_X = 104.0                # front-panel cut-outs stay inside the rail opening
 SHEET_W, SHEET_H, SHEET_MARGIN, SHEET_GAP = 600.0, 400.0, 10.0, 6.0
-MAX_DEPTH = 150.0                    # owner: total depth incl. front panel (the button caps may stick out in front)
+MAX_DEPTH = 160.0                    # owner: total depth incl. front panel (the button caps may stick out in front); 160 so the 5 V plug is protected
 MAX_CAP_OUT = 8.0                    # owner accepted the button caps 7 mm in front of the panel
 
 DEFAULTS = dict(
@@ -58,15 +61,16 @@ DEFAULTS = dict(
     kerf=0.15,             # laser kerf for 4 mm ply
     slot_clear=0.15,       # extra play in mortises
     body_w=214.0,          # floor width (must pass between the rails: <= 214.5)
-    body_d=143.0,          # floor depth behind the rail plane (+ panel = 147; button caps stick out 7 more)
+    body_d=153.0,          # floor depth behind the rail plane (+ panel = 157; button caps stick out 7 more)
+    vent_depth=143.0,      # floor vents only in the first 143 mm (owner: no extra vents when the floor grew to 153)
     floor_z=3.0,           # underside of the floor (screw heads stay inside our U)
-    wall_inset=2.5,        # side walls sit this far inside the floor edge (2.5: room for rbackup's USB disk)
+    wall_inset=2.5,        # side walls sit this far inside the floor edge (2.5: room for the USB disk)
     wall_h_front=24.0,     # side wall height above the floor, at the front
     wall_h_rear=12.0,      # ... and at the rear
     # Raspberry Pi
     pi_x0=37.5,            # left edge of the Pi board (ports face the front)
     pi_lift=5.0,           # floor top -> Pi PCB underside, bare Pi on M2.5 x 5 standoffs
-    pi_lift_nvme=14.0,     # same for jon: Pi 5 on its NVMe base board        <-- MEASURE
+    pi_lift_nvme=14.0,     # same for the Pi 5 with NVMe, on its NVMe base board       <-- MEASURE
     port_overhang=3.0,     # USB/Ethernet stick out this far past the PCB edge <-- MEASURE
     port_recess=1.1,       # port faces sit this far behind the panel front (PCB edge just behind the panel)
     port_h=16.0,           # tallest port (stacked USB-A) above the PCB top
@@ -77,10 +81,11 @@ DEFAULTS = dict(
     oled_pcb_h=12.0,
     oled_active_w=22.4,    # lit area
     oled_active_h=5.6,
-    oled_active_dx=-3.5,   # lit-area centre relative to the PCB centre (- = away from the pins); the extra mm is on the pin side <-- MEASURE
+    oled_active_dx=0.0,    # lit-area centre relative to the PCB centre (owner: the display is centred on its PCB)
     oled_stack=2.8,        # glass + PCB thickness
-    oled_glass_w=30.0,     # glass width; starts 1.8 mm from the PCB end away from the pins <-- MEASURE
-    # buttons TRU COMPONENTS TC-MT250ABL (blue) / TC-MT250ART (red), M7 thread
+    oled_glass_w=26.0,     # display glass, centred on the PCB (owner: 26 x 11)
+    oled_glass_h=11.0,
+    # buttons TRU COMPONENTS MT250 series, black (display, left) / TC-MT250ART (red, right), M7 thread
     # The buttons are mounted only in the holder; the panel has clearance holes.
     btn_hole=7.2,          # M7 hole through the thin web at the front of the holder plate
     btn_web=1.5,           # plate left at each button: the switches clamp material up to 2 mm thick
@@ -100,13 +105,22 @@ DEFAULTS = dict(
     # input board (perfboard 15 x 11 holes), behind the Pi
     board_x=0.0,           # centre x; 0 = just left of the microSD access lane
     sd_lane=6.0,           # free room for fingers on each side of the microSD card
+    sd_hole_w=25.0,        # finger hole in the floor at the microSD card: width (x) (owner: 25)
+    sd_hole_d=26.0,        # ... length along y
+    sd_hole_under=8.0,     # ... starts this far under the card's end (in front of it)
     board_y0=98.0,         # front edge (towards the Pi)
-    board_standoff=8.0,    # M2.5 nylon standoffs (clear the solder-side bridges)
+    board_standoff=5.0,    # printed spacer under the input board (owner: same 5 mm spacers as under the Pi)
+    spacer_d=6.0,          # printed spacers: outer diameter (Pi mounting pads are 6 mm)
+    spacer_hole=3.0,       # printed spacers: hole (owner: 3 mm; M2.5 bolts)
+    # J1: Phoenix Contact 1759017 (MSTB 2,5/2-G-5,08, right-angle header) + 1757019 plug (MSTB 2,5/2-ST-5,08)
+    j1_pin_back=3.0,       # header body behind its pin row (towards the Pi)                 <-- MEASURE
+    j1_engage=7.5,         # plug overlaps the header when mated                              <-- MEASURE
     # quantities to cut
     vent_hex=10.0,         # floor vents: hexagon across the flats (as the minirack's top panel)
     vent_web=3.5,          # web between the hexagons
+    vent_skip_front=1,     # vent rows left out nearest the front panel (owner)
     floor_tabs=4,          # floor fingers into the front panel, spread evenly between the side walls
-    # USB disk (rbackup): front left, connector through the front panel, printed clamp
+    # USB disk (Pi 4 with USB storage): front left, connector through the front panel, printed clamp
     disk_w=82.0,           # width (along x)
     disk_d=111.0,          # depth (along y)
     disk_h=15.0,           # height
@@ -116,10 +130,35 @@ DEFAULTS = dict(
     disk_conn_dz=7.5,      # connector centre above the disk's underside                   <-- MEASURE
     disk_hole_w=18.0,      # front-panel hole for the USB plug (owner: 18 x 10)
     disk_hole_h=10.0,
-    disk_front_gap=0.3,    # disk front face behind the panel back
-    shelves_std=2,         # pooky, vpn
-    shelves_disk=1,        # rbackup (std Pi + USB disk)
-    shelves_nvme=1,        # jon
+    disk_front_gap=0.3,    # disk front face behind the panel back, where the OLED holder leaves room
+    disk_side_gap=0.65,    # disk's left side -> left side wall (keeps the USB hole where it was cut)
+    disk_holder_gap=0.5,   # disk front face behind the OLED holder plate, where they overlap in x
+    # engraving on the front panels: Poppins (SIL OFL 1.1, in generator/fonts/)
+    font_bold="Poppins-Bold.ttf",      # bold font: file name in generator/fonts/, or a path
+    font_italic="Poppins-Italic.ttf",  # italic font (regular weight)
+    brand_bold="HCM",      # top right: bold part ...
+    brand_italic="rack",   # ... followed by the italic part
+    title_std="Raspberry Pi {pi} Shelf",               # top left, italic; {pi} = the panel's Pi model (pi_std ...)
+    title_disk="Raspberry Pi {pi} Shelf with USB storage",
+    title_nvme="Raspberry Pi {pi} Shelf with NVMe",
+    label_left="Status",   # above the black button, italic
+    label_right="Pwr/Rst", # above the red button
+    engrave_h=2.4,         # cap height of the top line
+    engrave_top=1.0,       # panel top edge -> top of the tallest letter
+    frame_w=0.4,           # engraved lines: width; vertical lines just outside the side walls, horizontal at the top line
+    frame_gap=1.5,         # gap in the line around the text
+    frame_stub=3.0,        # line between the corner and the text
+    frame_cut=0.4,         # lines -> nearest cut edge (they pass the side-wall slots unbroken)
+    label_h=2.0,           # labels (buttons, ports, disk): ink height of the taller button label (incl. the slash)
+    label_gap=1.0,         # port / disk labels: hole edge -> lettering (below the hole)
+    label_disk="USB storage",  # below the disk's USB hole
+    pi_std=4,              # Pi model behind each panel, for the port labels (4 or 5; the Pi 5 swaps Ethernet and USB 2.0)
+    pi_disk=4,             # Pi 4 with USB storage
+    pi_nvme=5,             # Pi 5 with NVMe
+    shelves_std=2,         # Pi 4
+    shelves_std5=1,        # plain shelf with a Pi 5 ("Raspberry Pi 5 Shelf"; same cut-outs as std, Pi 5 lettering)
+    shelves_disk=1,        # Pi 4 with USB storage
+    shelves_nvme=1,        # Pi 5 with NVMe
 )
 
 M25_CLEAR = 2.9                      # all fasteners are M2.5
@@ -128,8 +167,16 @@ TRAP_PLAY = 0.3                      # printed nut traps: AF + 0.3, depth nut + 
 PI_L, PI_W, PI_T = 85.0, 56.0, 1.5
 PORT_Y0, PORT_Y1 = 2.2, 53.75                                     # port span across the board (Pi 4 + Pi 5)
 SD_Y0, SD_Y1 = 22.0, 34.0                                         # microSD card across the board (Pi 4 + Pi 5)
+SD_OUT = 2.5                                                      # card end behind the board's rear edge
+# port centres across the board (drawing Y), seen from the front left to right
+PI_PORTS = {4: [("USB 2.0", 9.0), ("USB 3.0", 27.0), ("Ethernet", 45.75)],
+            5: [("Ethernet", 10.2), ("USB 3.0", 29.1), ("USB 2.0", 47.0)]}
 PI_HOLES = [(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)]   # Pi drawing coords (X along length, Y across)
 BOARD_L, BOARD_W = 15 * 2.54, 11 * 2.54                           # input board: length along y, width along x
+J1_ROW = 12                                                       # J1's pin row (holes from the board's front edge)
+J1_HDR_L, J1_HDR_W, J1_HDR_H = 12.0, 10.16, 8.6                   # Phoenix 1759017 header (datasheet)
+J1_PLUG_L, J1_PLUG_W, J1_PLUG_H = 18.3, 10.16, 15.0               # Phoenix 1757019 plug (datasheet)
+ENGRAVE_D = 0.3                      # 3D model only: depth of the engraved lettering
 HOLDER_WALL = 1.0                    # holder wall around the OLED pocket
 HOLDER_RIM = 1.5                     # rim above the pocket ramp, at the front face
 HOLDER_FOOT_D, HOLDER_FOOT_T = 19.0, 4.0  # foot depth (along y) and thickness on the floor
@@ -181,7 +228,7 @@ class Cfg:
         # with the outer edges of the button holes below it
         self.window_w = max(self.oled_active_w + 1.6, 2 * self.btn_x + self.btn_panel_hole)
         self.window_h = self.oled_active_h + 1.6
-        self.glass_x0 = self.oled_cx - self.oled_pcb_w / 2 + 1.8
+        self.glass_x0 = -self.oled_active_dx - self.oled_glass_w / 2   # glass centred on the lit area
         self.glass_x1 = self.glass_x0 + self.oled_glass_w
         if not self.btn_z:   # lowest: the counterbore for the switch body clears the holder foot
             self.btn_z = round(self.floor_top + HOLDER_FOOT_T + self.btn_cbore / 2 + 0.2, 1)
@@ -206,16 +253,23 @@ class Cfg:
         # microSD access: a lane behind the card, card width + sd_lane each side, kept free
         self.sd_x0, self.sd_x1 = self.pi_x0 + SD_Y0, self.pi_x0 + SD_Y1
         self.lane_x0, self.lane_x1 = self.sd_x0 - self.sd_lane, self.sd_x1 + self.sd_lane
+        # finger hole in the floor: centred on the card, from under its end back into the lane
+        self.sd_end = self.pi_y0 + PI_L + SD_OUT
+        self.sd_hole = ((self.sd_x0 + self.sd_x1) / 2 - self.sd_hole_w / 2, self.sd_end - self.sd_hole_under,
+                        (self.sd_x0 + self.sd_x1) / 2 + self.sd_hole_w / 2, self.sd_end - self.sd_hole_under + self.sd_hole_d)
         if not self.board_x:   # input board just left of the lane
             self.board_x = round(self.lane_x0 - 0.5 - BOARD_W / 2, 1)
         self.board_x0 = self.board_x - BOARD_W / 2
+        self.j1_y = self.board_y0 + 1.27 + 2.54 * J1_ROW                    # J1 pin row
+        self.j1_plug_y0 = self.j1_y - self.j1_pin_back + J1_HDR_L - self.j1_engage
+        self.j1_plug_y1 = self.j1_plug_y0 + J1_PLUG_L
         self.board_mounts = [(self.board_x0 + 1.27 + 2.54 * r, self.board_y0 + 1.27 + 2.54 * 12) for r in (1, 9)]
-        # USB disk: front left, centred in the gap between the left wall and the OLED holder
-        gap = self.holder_x0 + self.wi
-        self.disk_play = (gap - self.disk_w) / 2
-        self.disk_x1 = self.holder_x0 - self.disk_play
-        self.disk_x0 = self.disk_x1 - self.disk_w
-        self.disk_y0 = self.disk_front_gap
+        # USB disk: front left, disk_side_gap from the left wall (this fixes the USB hole in
+        # the disk panel). Where it overlaps the OLED holder in x, it sits behind the plate.
+        self.disk_x0 = -self.wi + self.disk_side_gap
+        self.disk_x1 = self.disk_x0 + self.disk_w
+        self.disk_beside_holder = self.disk_x1 <= self.holder_x0 - 0.5
+        self.disk_y0 = self.disk_front_gap if self.disk_beside_holder else self.holder_d + self.disk_holder_gap
         self.disk_y1 = self.disk_y0 + self.disk_d
         self.disk_z0 = self.floor_top + CRADLE_T
         self.disk_z1 = self.disk_z0 + self.disk_h
@@ -287,7 +341,7 @@ def mortise(x0, y0, x1, y1, c: Cfg):
 # --------------------------------------------------------------------------- #
 
 def front_panel(c: Cfg, nvme=False, disk=False):
-    """(x, z), seen from the front. disk: rbackup's panel with the USB plug hole."""
+    """(x, z), seen from the front. disk: the Pi 4 with USB storage panel, with the USB plug hole."""
     s = rrect(0, PANEL_H / 2, PANEL_W, PANEL_H, 2.0)
     cuts = [stadium(sx * HOLE_SPACING / 2, U / 2 - 0.4, 10.0, 6.6) for sx in (-1, 1)]
     # OLED window over the lit area (the holder is bolted to the floor, not the panel)
@@ -323,11 +377,183 @@ def panel_openings(c: Cfg, nvme=False, disk=False):
                   rrect((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, 1.0)] + ([disk_hole(c)] if disk else []))
 
 
+# --------------------------------------------------------------------------- #
+# Engraving: text outlines from the font files (fontTools comes with ezdxf)
+# --------------------------------------------------------------------------- #
+
+FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")   # Poppins + its OFL.txt
+
+
+def find_font(name):
+    """Font file: a file name in FONT_DIR, or a path. None if it doesn't exist."""
+    for p in (os.path.join(FONT_DIR, name), name):
+        if name and os.path.isfile(p):
+            return p
+    return None
+
+
+_FONTS = {}
+
+
+def load_font(path):
+    from fontTools.ttLib import TTFont
+    if path not in _FONTS:
+        _FONTS[path] = TTFont(path)
+    return _FONTS[path]
+
+
+def cap_ratio(font):
+    """Cap height / em: OS/2 sCapHeight, else the height of the H."""
+    upm = font["head"].unitsPerEm
+    cap = getattr(font["OS/2"], "sCapHeight", 0) if "OS/2" in font else 0
+    if not cap:
+        from fontTools.pens.boundsPen import BoundsPen
+        gs = font.getGlyphSet()
+        bp = BoundsPen(gs)
+        gs[font.getBestCmap()[ord("H")]].draw(bp)
+        cap = bp.bounds[3]
+    return cap / upm
+
+
+def text_outline(runs, em):
+    """[(font, text), ...] set one after the other at em size (mm): CrossSection,
+    baseline at y = 0, pen starting at x = 0. Curves flattened to 0.05 mm steps."""
+    from fontTools.pens.basePen import BasePen
+
+    class Flat(BasePen):
+        def __init__(self, gs, k, dx):
+            super().__init__(gs)
+            self.k, self.dx, self.polys, self.cur = k, dx, [], []
+
+        def _pt(self, p):
+            self.cur.append((p[0] * self.k + self.dx, p[1] * self.k))
+
+        def _moveTo(self, p):
+            self.cur = []
+            self._pt(p)
+
+        def _lineTo(self, p):
+            self._pt(p)
+
+        def _curveToOne(self, p1, p2, p3):
+            p0 = self._getCurrentPoint()
+            n = max(4, int(math.dist(p0, p3) * self.k / 0.05))
+            for i in range(1, n + 1):
+                t = i / n
+                u = 1 - t
+                self._pt(tuple(u**3 * a + 3 * u * u * t * b + 3 * u * t * t * cc + t**3 * d
+                               for a, b, cc, d in zip(p0, p1, p2, p3)))
+
+        def _qCurveToOne(self, p1, p2):
+            p0 = self._getCurrentPoint()
+            n = max(4, int(math.dist(p0, p2) * self.k / 0.05))
+            for i in range(1, n + 1):
+                t = i / n
+                u = 1 - t
+                self._pt(tuple(u * u * a + 2 * u * t * b + t * t * d for a, b, d in zip(p0, p1, p2)))
+
+        def _closePath(self):
+            if len(self.cur) >= 3:
+                self.polys.append(self.cur)
+            self.cur = []
+
+        _endPath = _closePath
+
+    polys, x = [], 0.0
+    for font, txt in runs:
+        k = em / font["head"].unitsPerEm
+        gs, cmap, hmtx = font.getGlyphSet(), font.getBestCmap(), font["hmtx"]
+        for ch in txt:
+            g = cmap.get(ord(ch), ".notdef")
+            pen = Flat(gs, k, x)
+            gs[g].draw(pen)
+            polys += pen.polys
+            x += hmtx[g][0] * k
+    return CrossSection(polys, FillRule.NonZero) if polys else CrossSection()
+
+
+def place_text(cs, x=None, x1=None, xc=None, zb=None, zc=None):
+    """Move an outline: left ink edge to x, right ink edge to x1 or ink centre to xc;
+    baseline to zb or ink centre (vertically) to zc."""
+    b = cs.bounds()
+    dx = (x - b[0]) if x is not None else (x1 - b[2]) if x1 is not None else xc - (b[0] + b[2]) / 2
+    dz = zb if zb is not None else zc - (b[1] + b[3]) / 2
+    return cs.translate((dx, dz))
+
+
+def pi_of(c: Cfg, nvme=False, disk=False, pi=None):
+    """Pi model behind a panel: pi if given, else the variant's setting."""
+    return pi or (c.pi_nvme if nvme else c.pi_disk if disk else c.pi_std)
+
+
+def engraving(c: Cfg, nvme=False, disk=False, pi=None):
+    """Lettering on a front panel (x, z, seen from the front), or None without the
+    fonts. See engraving_items()."""
+    items = engraving_items(c, nvme, disk, pi)
+    return union([cs for _, cs in items]) if items else None
+
+
+def engraving_items(c: Cfg, nvme=False, disk=False, pi=None):
+    """[(name, outline)]: brand top right (bold + italic), shelf title top left
+    (italic), a label above each button, centred between the button hole and the
+    window; the port names under the Pi's ports and the USB storage label under
+    the disk's USB hole. All labels italic, one size. A frame of lines: vertical over
+    the side walls, joined by a horizontal line at the top line's mid-height that
+    leaves a gap around the text; lines stop 0.8 mm from every cut. [] without the fonts."""
+    fb, fi = find_font(c.font_bold), find_font(c.font_italic)
+    if not fb or not fi:
+        return []
+    b, i = load_font(fb), load_font(fi)
+    em = c.engrave_h / cap_ratio(b)
+    brand = text_outline([(b, c.brand_bold), (i, c.brand_italic)], em)
+    pi = pi_of(c, nvme, disk, pi)
+    title = text_outline([(i, (c.title_nvme if nvme else c.title_disk if disk else c.title_std).format(pi=pi))], em)
+    top = max(brand.bounds()[3], title.bounds()[3])           # tallest letter above the baseline
+    zb = PANEL_H - c.engrave_top - top
+    xs = c.wo + c.slot_clear / 2 + c.frame_cut + c.frame_w / 2  # just outside the walls' outer faces and their slots
+    ex = xs - c.frame_w / 2 - c.frame_stub - c.frame_gap        # outer ends of the text
+    out = [("brand", place_text(brand, x1=ex, zb=zb)), ("title", place_text(title, x=-ex, zb=zb))]
+    zc = ((c.btn_z + c.btn_panel_hole / 2) + (c.oled_z - c.window_h / 2)) / 2
+    labels = [text_outline([(i, txt)], 1.0) for txt in (c.label_left, c.label_right)]   # at 1 mm em
+    k = c.label_h / max(t.bounds()[3] - t.bounds()[1] for t in labels)
+    for sx, txt, t in zip((-1, 1), (c.label_left, c.label_right), labels):
+        out.append((txt, place_text(t.scale((k, k)), xc=sx * c.btn_x, zc=zc)))
+
+    def label(txt):
+        return text_outline([(i, txt)], k)
+    # ports: one line under the opening, each name under its port
+    x0, z0, x1, z1 = c.opening(nvme)
+    ports = [(txt, label(txt), c.pi_x0 + y) for txt, y in PI_PORTS[pi]]
+    hi = max(t.bounds()[3] for _, t, _ in ports)
+    out += [(txt, place_text(t, xc=x, zb=z0 - c.label_gap - hi)) for txt, t, x in ports]
+    if disk:
+        t = label(c.label_disk)
+        out.append((c.label_disk, place_text(t, xc=(c.conn_x0 + c.conn_x1) / 2,
+                                             zb=c.conn_z - c.disk_hole_h / 2 - c.label_gap - t.bounds()[3])))
+    # frame: vertical lines over the side walls, horizontal line through the top
+    # line's mid-height, with gaps around the brand and the title
+    w = c.frame_w
+    zl = zb + c.engrave_h / 2
+    tb, bb = out[1][1].bounds(), out[0][1].bounds()
+    segs = [(-xs, tb[0] - c.frame_gap), (tb[2] + c.frame_gap, bb[0] - c.frame_gap), (bb[2] + c.frame_gap, xs)]
+    lines = [rect(a - w / 2, zl - w / 2, b + w / 2, zl + w / 2) for a, b in segs if b > a]
+    lines += [rect(sx * xs - w / 2, 0, sx * xs + w / 2, zl + w / 2) for sx in (-1, 1)]
+    cuts = rect(-PANEL_W, -PANEL_H, PANEL_W, 2 * PANEL_H) - front_panel(c, nvme, disk)
+    out.append(("frame", union(lines) - cuts.offset(c.frame_cut, JoinType.Miter, 2.0)))
+    return out
+
+
+def sd_hole(c: Cfg):
+    """Finger hole in the floor under and behind the microSD card's end."""
+    x0, y0, x1, y1 = c.sd_hole
+    return rrect((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, min(8.0, (x1 - x0) / 2 - 0.01))
+
+
 def floor_vents(c: Cfg, disk=False):
     """Hexagon vents (honeycomb) over the floor, minus every hexagon that comes too
     close to an edge, a wall mortise, a fastener hole or the holder foot."""
     T = c.T
-    inner = rect(-c.hw + 6, 6, c.hw - 6, c.body_d - 6)                                   # 6 mm from the edges
+    inner = rect(-c.hw + 6, 6, c.hw - 6, min(c.body_d, c.vent_depth) - 6)               # 6 mm from the edges
     keep = []
     for sx in (-1, 1):
         a, b = sorted((sx * c.wi, sx * c.wo))
@@ -335,6 +561,9 @@ def floor_vents(c: Cfg, disk=False):
     holes = [c.pi_xy(X, Y) for X, Y in PI_HOLES] + c.board_mounts + c.holder_bolts + (c.disk_bolts if disk else [])
     keep += [circle(x, y, M25_CLEAR + 8) for x, y in holes]                               # 4 mm from holes
     keep.append(rect(c.foot_x0 - 2, 0, c.foot_x1 + 2, HOLDER_FOOT_D + 2))                # not under the holder foot
+    keep.append(sd_hole(c).offset(c.vent_web, JoinType.Round, 2.0, 48))                  # a web's width from the SD finger hole
+    keep.append(rect(c.board_x0 + BOARD_W, c.pi_y0 + PI_L, c.hw, c.body_d))              # none behind the Pi, right of the input board (owner)
+    keep.append(rect(-c.hw, c.vent_depth - 6.0, c.hw, c.body_d))                         # none in the extra depth (owner)
     keep = union(keep)
     # honeycomb like the minirack's top/bottom panels: pointy-top hexagons (a corner
     # along the depth), every other row shifted half a pitch, centred on x = 0
@@ -342,18 +571,24 @@ def floor_vents(c: Cfg, disk=False):
     px = c.vent_hex + c.vent_web
     py = px * math.sqrt(3) / 2
     slots = []
-    ny = int((c.body_d - 2 * r) // py) + 1
-    y_first = (c.body_d - (ny - 1) * py) / 2
+    gd = min(c.body_d, c.vent_depth)                    # grid laid out over the vent area only (owner: no extra vents)
+    ny = int((gd - 2 * r) // py) + 1
+    y_first = (gd - (ny - 1) * py) / 2
+    rows = []
     for j in range(ny):
         y = y_first + j * py
         off = px / 2 if j % 2 else 0.0
         k = int(c.hw // px) + 1
+        row = []
         for i in range(-k, k + 1):
             x = i * px + off
             h = CrossSection.circle(r, 6).rotate(30).translate((x, y))
             if (h - inner).area() < 0.01 and (h ^ keep).area() < 0.01:
-                slots.append(h)
-    return slots
+                row.append(h)
+        if row:
+            rows.append(row)
+    # owner: no vents in the row(s) nearest the front panel
+    return [h for row in rows[c.vent_skip_front:] for h in row]
 
 
 def floor_plate(c: Cfg, disk=False):
@@ -370,6 +605,7 @@ def floor_plate(c: Cfg, disk=False):
         cuts.append(circle(*c.pi_xy(X, Y), M25_CLEAR))
     for x, y in c.board_mounts + c.holder_bolts + (c.disk_bolts if disk else []):
         cuts.append(circle(x, y, M25_CLEAR))
+    cuts.append(sd_hole(c))
     cuts += floor_vents(c, disk)
     return s - union(cuts)
 
@@ -451,6 +687,8 @@ def oled_holder(c: Cfg):
     fil = fillet(D, hx0, hx1)
     gap = c.btn_cbore / 2 + 0.5
     fil -= munion([box(sx * c.btn_x - gap, -1, z0, sx * c.btn_x + gap, D + 6, bz + gap) for sx in (-1, 1)])
+    # USB storage: the disk passes just behind the plate, over the foot; no fillet under it
+    fil -= box(hx0 - 1, -1, c.disk_z0 - 0.5, c.disk_x1 + 0.5, D + 6, z0 + ft + 5)
     m = munion([plate, foot, fil])
     m -= ramp_cut(cx - pw / 2, cx + pw / 2, 0, d_pocket, oz - ph / 2, oz + ph / 2)
     m -= ramp_cut(cx - pw / 2 + 2, cx + pw / 2 - 2, d_pocket - 0.01, d_pocket + d_relief, oz - ph / 2 + 2, oz + ph / 2 - 2)
@@ -482,7 +720,7 @@ def oled_holder_print(c: Cfg):
 
 
 # --------------------------------------------------------------------------- #
-# Printed parts: USB disk clamp (rbackup)
+# Printed parts: USB disk clamp (Pi 4 with USB storage)
 # --------------------------------------------------------------------------- #
 
 def nut_trap_top(x, y, z_top):
@@ -528,6 +766,11 @@ def disk_bar(c: Cfg, yc):
     return m - cyl(M25_CLEAR, BAR_T + 2).translate(((c.post_x0 + c.post_x1) / 2, yc, c.disk_z1 - 1))
 
 
+def spacer(c: Cfg):
+    """Printed spacer under the Pi and the input board: a tube, bolted through with M2.5."""
+    return cyl(c.spacer_d, c.pi_lift, 48) - cyl(c.spacer_hole, c.pi_lift + 2, 32).translate((0, 0, -1))
+
+
 def print_pose(m: Manifold):
     b = m.bounding_box()
     return m.translate((-b[0], -b[1], -b[2]))
@@ -537,16 +780,17 @@ def print_pose(m: Manifold):
 # Assembly
 # --------------------------------------------------------------------------- #
 
-def pi_model(c: Cfg, nvme):
+def pi_model(c: Cfg, nvme, disk=False, pi=None):
     """Pi 4 / Pi 5 envelope: PCB, port blocks, GPIO header, microSD, standoffs,
-    and for jon the NVMe base under the Pi."""
+    and for the Pi 5 with NVMe the NVMe base under the Pi."""
     z = c.pi_z(nvme)
     zt = z + PI_T
     x0, y0 = c.pi_x0, c.pi_y0
     parts = [box(x0, y0, z, x0 + PI_W, y0 + PI_L, zt)]
-    # ports (Pi 4 layout; the Pi 5 swaps Ethernet and USB, same envelope)
+    # ports: Pi 4 or Pi 5 layout (the Pi 5 swaps Ethernet and USB 2.0)
     py = y0 - c.port_overhang
-    for yc, w, h, l in ((9.0, 13.2, c.port_h, 17.5), (27.0, 13.2, c.port_h, 17.5), (45.75, 16.0, 13.5, 21.0)):
+    for name, yc in PI_PORTS[pi_of(c, nvme, disk, pi)]:
+        w, h, l = (16.0, 13.5, 21.0) if name == "Ethernet" else (13.2, c.port_h, 17.5)
         parts.append(box(x0 + yc - w / 2, py, zt, x0 + yc + w / 2, py + l, zt + h))
     # GPIO header (2 x 20 pins along the right long edge) with plugged Dupont housings
     hx = x0 + 52.5
@@ -556,38 +800,43 @@ def pi_model(c: Cfg, nvme):
     # heatsink / Active Cooler over the SoC
     parts.append(box(x0 + 5.0, y0 + PI_L - 62.0, zt, x0 + 45.0, y0 + PI_L - 22.0, zt + c.cooler_h))
     # microSD sticking out at the rear, under the board
-    parts.append(box(x0 + SD_Y0, y0 + PI_L - 3.0, z - 1.5, x0 + SD_Y1, y0 + PI_L + 2.5, z))
+    parts.append(box(x0 + SD_Y0, y0 + PI_L - 3.0, z - 1.5, x0 + SD_Y1, y0 + PI_L + SD_OUT, z))
     stand = []
     for X, Y in PI_HOLES:
         x, y = c.pi_xy(X, Y)
-        stand.append(cyl(5.0, z - c.floor_top, 6).translate((x, y, c.floor_top)))
+        stand.append(spacer(c).translate((x, y, c.floor_top)))                            # printed 5 mm spacer
+        if z - c.floor_top > c.pi_lift + 0.01:                                             # NVMe base: its own standoffs above
+            stand.append(cyl(5.0, z - c.floor_top - c.pi_lift, 6).translate((x, y, c.floor_top + c.pi_lift)))
     if nvme:   # NVMe base under the Pi: board + drives, same footprint (envelope)
         parts.append(box(x0, y0 + 2, c.floor_top + 2, x0 + PI_W, y0 + PI_L, z - 6) -
                      munion([cyl(7, 40).translate((*c.pi_xy(X, Y), 0)) for X, Y in PI_HOLES]))
     return munion(parts), munion(stand)
 
 
-def assemble(c: Cfg, nvme=False, disk=False):
+def assemble(c: Cfg, nvme=False, disk=False, pi=None):
     """{key: Manifold} in unit coordinates."""
     T = c.T
     A = {}
     A["front_panel"] = ext_xz(front_panel(c, nvme, disk), -T, 0)
+    e = engraving(c, nvme, disk, pi)
+    if e is not None:   # lettering: dark fill in a shallow recess in the panel face (flush)
+        A["front_panel"] -= ext_xz(e, -T - 1, -T + ENGRAVE_D)
+        A["engraving"] = ext_xz(e, -T, -T + ENGRAVE_D)
     A["floor"] = ext_xy(floor_plate(c, disk), c.floor_z, c.floor_top)
     w = side_wall(c)
     A["side_walls"] = munion([ext_yz(w, -c.wo, -c.wi), ext_yz(w, c.wi, c.wo)])
     A["oled_holder"] = oled_holder(c)
     # --- bought parts ---
-    pi, stand = pi_model(c, nvme)
-    A["pi"] = pi
+    A["pi"], stand = pi_model(c, nvme, disk, pi)
     A["pi_standoffs"] = stand
     cx, zc = c.oled_cx, c.oled_z
     pw, ph = c.oled_pcb_w, c.oled_pcb_h
     A["oled"] = munion([
-        box(c.glass_x0, 0.01, zc - ph / 2 + 0.3, c.glass_x1, 1.4, zc + ph / 2 - 0.3),                      # glass
+        box(c.glass_x0, 0.01, zc - c.oled_glass_h / 2, c.glass_x1, 1.4, zc + c.oled_glass_h / 2),          # glass
         box(cx - pw / 2, 1.4, zc - ph / 2, cx + pw / 2, c.oled_stack, zc + ph / 2),                          # PCB
         box(cx + pw / 2 - 3.8, c.oled_stack, zc - 5.2, cx + pw / 2 - 1.0, c.oled_stack + 14.0, zc + 5.2),  # header + plug
     ])
-    btn = []
+    btn, caps = [], {}
     for sx in (-1, 1):
         x = sx * c.btn_x
         bz = c.btn_z
@@ -596,18 +845,22 @@ def assemble(c: Cfg, nvme=False, disk=False):
         # plunger + cap
         tf = c.btn_web - c.btn_thread                                                          # thread end (front)
         btn.append(cyl(7.0, c.btn_thread).rotate((-90, 0, 0)).translate((x, tf, bz)))          # M7 thread
-        btn.append(cyl(c.btn_cap_d, c.btn_front_h).rotate((-90, 0, 0)).translate((x, tf - c.btn_front_h, bz)))  # plunger + cap
+        caps[sx] = cyl(c.btn_cap_d, c.btn_front_h).rotate((-90, 0, 0)).translate((x, tf - c.btn_front_h, bz))  # plunger + cap
         btn.append(cyl(c.btn_body_d, c.btn_depth).rotate((-90, 0, 0)).translate((x, c.btn_web, bz)))  # body + lugs
         btn.append(cyl(c.btn_keep_d, c.btn_nut_t, 6).rotate((-90, 0, 0)).translate((x, -c.btn_nut_t, bz)))  # nut on the front
     A["buttons"] = munion(btn)
+    A["btn_cap_black"], A["btn_cap_red"] = caps[-1], caps[1]       # black (display) left, red (reset) right
     bz = c.floor_top + c.board_standoff
     x0, y0 = c.board_x0, c.board_y0
     A["input_board"] = munion([
         box(x0, y0, bz, x0 + BOARD_W, y0 + BOARD_L, bz + 1.6),
-        box(c.board_x - 5.1 - 2.5, y0 + 2.54 * 10.4, bz + 1.6, c.board_x + 5.1 + 2.5, y0 + BOARD_L + 0.6, bz + 1.6 + 10.0),  # J1
+        box(c.board_x - J1_HDR_W / 2, c.j1_y - c.j1_pin_back, bz + 1.6,                                                   # J1 header
+            c.board_x + J1_HDR_W / 2, c.j1_y - c.j1_pin_back + J1_HDR_L, bz + 1.6 + J1_HDR_H),
         cyl(10.0, 20.0).translate((c.board_x, y0 + 1.27 + 2.54 * 8, bz + 1.6)),                                            # C1
     ])
-    A["board_standoffs"] = munion([cyl(5.0, c.board_standoff, 6).translate((x, y, c.floor_top))
+    A["j1_plug"] = box(c.board_x - J1_PLUG_W / 2, c.j1_plug_y0, bz + 1.6,
+                       c.board_x + J1_PLUG_W / 2, c.j1_plug_y1, bz + 1.6 + J1_PLUG_H)
+    A["board_standoffs"] = munion([spacer(c).translate((x, y, c.floor_top))
                                    for x, y in c.board_mounts])
     if disk:
         A["disk_cradles"] = munion([disk_cradle(c, False), disk_cradle(c, True)])
@@ -617,11 +870,11 @@ def assemble(c: Cfg, nvme=False, disk=False):
     return A
 
 
-BOUGHT = ("pi", "pi_standoffs", "oled", "buttons", "input_board", "board_standoffs")
+BOUGHT = ("pi", "pi_standoffs", "oled", "buttons", "btn_cap_black", "btn_cap_red", "input_board", "board_standoffs")
 # pairs that touch by design (glass against the panel, nut on the panel, standoffs on the floor ...)
-TOUCHING = {("front_panel", "buttons"), ("floor", "pi_standoffs"), ("pi", "pi_standoffs"),
-            ("floor", "board_standoffs"), ("input_board", "board_standoffs"), ("oled_holder", "oled"),
-            ("oled_holder", "floor"), ("oled_holder", "front_panel"),
+TOUCHING = {("front_panel", "buttons"), ("buttons", "btn_cap_black"), ("buttons", "btn_cap_red"), ("floor", "pi_standoffs"), ("pi", "pi_standoffs"),
+            ("floor", "board_standoffs"), ("input_board", "board_standoffs"), ("input_board", "j1_plug"), ("oled_holder", "oled"),
+            ("oled_holder", "floor"), ("oled_holder", "front_panel"), ("front_panel", "engraving"),
             ("oled_holder", "buttons"), ("disk_cradles", "floor"), ("usb_disk", "disk_cradles"),
             ("usb_disk", "disk_bars"), ("disk_bars", "disk_cradles")}
 
@@ -634,7 +887,7 @@ def kerf_comp(cs, c: Cfg):
     return cs.offset(c.kerf / 2, JoinType.Miter, 2.0) if c.kerf > 0 else cs
 
 
-def write_svg(path, placed, w, h, title=""):
+def write_svg(path, placed, w, h, title="", engrave=()):
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}mm" height="{h}mm" viewBox="0 0 {w} {h}">',
            f'<title>{title}</title>',
@@ -646,21 +899,32 @@ def write_svg(path, placed, w, h, title=""):
         for poly in cs.translate((dx, dy)).to_polygons():
             d.append("M" + " L".join(f"{x:.3f},{h - y:.3f}" for x, y in np.asarray(poly)) + " Z")
         out.append(f'<path d="{" ".join(d)}"/>')
-    out.append("</g></svg>")
+    out.append("</g>" if engrave else "</g></svg>")
+    if engrave:
+        out.append('<g id="engrave" fill="#000000" stroke="none" fill-rule="evenodd">')
+        for cs, dx, dy in engrave:
+            d = []
+            for poly in cs.translate((dx, dy)).to_polygons():
+                d.append("M" + " L".join(f"{x:.3f},{h - y:.3f}" for x, y in np.asarray(poly)) + " Z")
+            out.append(f'<path d="{" ".join(d)}"/>')
+        out.append("</g></svg>")
     with open(path, "w") as f:
         f.write("\n".join(out))
 
 
-def write_dxf(path, placed):
+def write_dxf(path, placed, engrave=()):
     import ezdxf
     doc = ezdxf.new("R2010")
     doc.header["$INSUNITS"] = 4
     doc.layers.add("CUT", color=1)
+    if engrave:
+        doc.layers.add("ENGRAVE", color=7)
     msp = doc.modelspace()
-    for cs, dx, dy in placed:
-        for poly in cs.translate((dx, dy)).to_polygons():
-            msp.add_lwpolyline([(float(x), float(y)) for x, y in np.asarray(poly)], close=True,
-                               dxfattribs={"layer": "CUT"})
+    for layer, items in (("CUT", placed), ("ENGRAVE", engrave)):
+        for cs, dx, dy in items:
+            for poly in cs.translate((dx, dy)).to_polygons():
+                msp.add_lwpolyline([(float(x), float(y)) for x, y in np.asarray(poly)], close=True,
+                                   dxfattribs={"layer": layer})
     doc.saveas(path)
 
 
@@ -701,7 +965,7 @@ def nest(items, margin=SHEET_MARGIN, gap=SHEET_GAP):
             for shelf in sh["shelves"]:
                 for cc, w, h, x0, y0, t in cands(cs):
                     if h <= shelf[1] and shelf[2] + w <= xmax:
-                        sh["parts"].append((name, cc, shelf[2] - x0, shelf[0] - y0))
+                        sh["parts"].append((name, cc, shelf[2] - x0, shelf[0] - y0, t))
                         shelf[2] += w + gap
                         done = True
                         break
@@ -713,7 +977,7 @@ def nest(items, margin=SHEET_MARGIN, gap=SHEET_GAP):
                     if y + h <= ymax and margin + w <= xmax:
                         sh["shelves"].append([y, h, margin + w + gap])
                         sh["next_y"] = y + h + gap
-                        sh["parts"].append((name, cc, margin - x0, y - y0))
+                        sh["parts"].append((name, cc, margin - x0, y - y0, t))
                         done = True
                         break
             if done:
@@ -722,7 +986,7 @@ def nest(items, margin=SHEET_MARGIN, gap=SHEET_GAP):
             for cc, w, h, x0, y0, t in cands(cs):
                 if margin + h <= ymax and margin + w <= xmax:
                     sheets.append({"shelves": [[margin, h, margin + w + gap]], "next_y": margin + h + gap,
-                                   "parts": [(name, cc, margin - x0, margin - y0)]})
+                                   "parts": [(name, cc, margin - x0, margin - y0, t)]})
                     done = True
                     break
         if not done:
@@ -788,15 +1052,19 @@ def fit_check(c: Cfg, variants):
 
 VIEW_PARTS = [  # key, label, colour, source, explode vector (mm), metallic
     ("front_panel", "Front panel", "#c99a66", "laser", (0, -80, 0), False),
+    ("engraving", "Engraved lettering", "#2b1d12", "laser", (0, -80, 0), False),
     ("floor", "Floor", "#d8b48a", "laser", (0, 0, -40), False),
     ("side_walls", "Side walls", "#cfa77a", "laser", (0, 0, -15), False),
     ("oled_holder", "OLED holder", "#3d7fb8", "print", (0, -45, 0), False),
     ("oled", "OLED 0.91\" 128x32", "#1c2a44", "buy", (0, -62, 0), False),
-    ("buttons", "Buttons (blue / red)", "#8a8f96", "buy", (0, -100, 0), True),
+    ("buttons", "Buttons: thread, nut, body", "#8a8f96", "buy", (0, -100, 0), True),
+    ("btn_cap_black", "Button cap, black (display)", "#1b1b1b", "buy", (0, -100, 0), False),
+    ("btn_cap_red", "Button cap, red (reset / power)", "#c0392b", "buy", (0, -100, 0), False),
     ("pi", "Raspberry Pi 4 / 5", "#2f7d46", "buy", (0, 0, 45), False),
-    ("pi_standoffs", "M2.5 standoffs", "#c8a54a", "buy", (0, 0, 20), True),
+    ("pi_standoffs", "Spacers under the Pi (printed, 5 mm)", "#3d7fb8", "print", (0, 0, 20), False),
     ("input_board", "5 V input board", "#a8873f", "buy", (0, 40, 35), False),
-    ("board_standoffs", "M2.5 nylon standoffs", "#eeeeee", "buy", (0, 40, 15), False),
+    ("board_standoffs", "Spacers under the input board (printed, 5 mm)", "#3d7fb8", "print", (0, 40, 15), False),
+    ("j1_plug", "5 V plug (Phoenix 1757019)", "#2f9a5a", "buy", (0, 70, 35), False),
     ("usb_disk", "USB disk", "#4a4f57", "buy", (0, 0, 55), False),
     ("disk_bars", "Disk clamp bars", "#2f6fb0", "print", (0, 0, 85), False),
     ("disk_cradles", "Disk cradles", "#3d7fb8", "print", (0, 0, 20), False),
@@ -808,10 +1076,13 @@ RACK_PARTS = [
     ("clips", "Rear panel clips", "#3d7fb8"), ("feet", "Feet", "#3d7fb8"),
 ]
 VIEW_U = 3   # the shelf is shown in U3 of the 8U minirack
+VNAME = {"std": "Pi 4", "disk": "Pi 4 with USB storage", "std5": "Pi 5", "nvme": "Pi 5 with NVMe"}   # owner's order
+BARE = "Pi 4 / Pi 4 with USB storage / Pi 5"                    # the bare-Pi versions (same Pi height)
 VIEW_VARIANTS = [  # key, button label, note
-    ("std", "Plain", "pooky, vpn: bare Pi on standoffs."),
-    ("nvme", "NVMe", "jon: Pi 5 raised on its NVMe base; port opening higher."),
-    ("disk", "Disk", "rbackup: USB disk front left in a printed clamp; USB hole in the panel."),
+    ("std", "Pi 4", "Bare Pi 4 on standoffs."),
+    ("disk", "Pi 4 with USB storage", "USB disk front left in a printed clamp; USB hole in the panel."),
+    ("std5", "Pi 5", "Bare Pi 5 on standoffs; same cut-outs as the Pi 4, Pi 5 lettering."),
+    ("nvme", "Pi 5 with NVMe", "Pi 5 raised on its NVMe base; port opening higher."),
 ]
 
 
@@ -898,24 +1169,30 @@ def build(c: Cfg, root):
         "front_panel_std": (front_panel(c, False), c.shelves_std),
         "front_panel_disk": (front_panel(c, False, True), c.shelves_disk),
         "front_panel_nvme": (front_panel(c, True), c.shelves_nvme),
-        "floor": (floor_plate(c), c.shelves_std + c.shelves_nvme),
+        "front_panel_std5": (front_panel(c, False), c.shelves_std5),
+        "floor": (floor_plate(c), c.shelves_std + c.shelves_std5 + c.shelves_nvme),
         "floor_disk": (floor_plate(c, True), c.shelves_disk),
-        "side_wall": (side_wall(c), 2 * (c.shelves_std + c.shelves_disk + c.shelves_nvme)),
+        "side_wall": (side_wall(c), 2 * (c.shelves_std + c.shelves_std5 + c.shelves_disk + c.shelves_nvme)),
     }
+    engr = {"front_panel_std": engraving(c), "front_panel_disk": engraving(c, False, True),
+            "front_panel_nvme": engraving(c, True), "front_panel_std5": engraving(c, pi=5)}
+    engr = {k: v for k, v in engr.items() if v is not None}
     for name, (cs, _) in parts.items():
         k = kerf_comp(cs, c)
         x0, y0, x1, y1 = k.bounds()
         placed = [(k, -x0 + 5, -y0 + 5)]
-        write_svg(os.path.join(laser, f"part_{name}.svg"), placed, round(x1 - x0 + 10, 2), round(y1 - y0 + 10, 2), name)
-        write_dxf(os.path.join(laser, f"part_{name}.dxf"), placed)
+        eng = [(engr[name], -x0 + 5, -y0 + 5)] if name in engr else []
+        write_svg(os.path.join(laser, f"part_{name}.svg"), placed, round(x1 - x0 + 10, 2), round(y1 - y0 + 10, 2), name, eng)
+        write_dxf(os.path.join(laser, f"part_{name}.dxf"), placed, eng)
     items = [(n, kerf_comp(cs, c)) for n, (cs, q) in parts.items() for _ in range(q)]
     sheets, misfits = nest(items)
     sheet_lines = []
     for i, ps in enumerate(sheets, 1):
         sname = f"sheet_4mm_{i}"
-        placed = [(cs, dx, dy) for _, cs, dx, dy in ps]
-        write_svg(os.path.join(laser, f"{sname}.svg"), placed, SHEET_W, SHEET_H, sname)
-        write_dxf(os.path.join(laser, f"{sname}.dxf"), placed)
+        placed = [(cs, dx, dy) for _, cs, dx, dy, _ in ps]
+        eng = [(engr[n].rotate(90) if t else engr[n], dx, dy) for n, _, dx, dy, t in ps if n in engr]
+        write_svg(os.path.join(laser, f"{sname}.svg"), placed, SHEET_W, SHEET_H, sname, eng)
+        write_dxf(os.path.join(laser, f"{sname}.dxf"), placed, eng)
         names = [n for n, *_ in ps]
         sheet_lines.append(f"- {sname}: " + ", ".join(f"{names.count(n)} x {n}" for n in dict.fromkeys(names)))
     for n in misfits:
@@ -924,7 +1201,8 @@ def build(c: Cfg, root):
 
     hp = oled_holder_print(c)
     write_stl(os.path.join(printd, "oled_holder.stl"), hp)
-    prints = {"disk_cradle_front": print_pose(disk_cradle(c, False)),
+    prints = {"spacer": spacer(c),
+              "disk_cradle_front": print_pose(disk_cradle(c, False)),
               "disk_cradle_rear": print_pose(disk_cradle(c, True)),
               "disk_clamp_bar": print_pose(disk_bar(c, 0.0))}
     for k, m in prints.items():
@@ -936,17 +1214,24 @@ def build(c: Cfg, root):
     for k, m in A.items():
         write_stl(os.path.join(asm, f"asm_{k}.stl"), m)
     write_stl(os.path.join(asm, "asm_front_panel_nvme.stl"), AN["front_panel"])
+    if "engraving" in AN:
+        write_stl(os.path.join(asm, "asm_engraving_nvme.stl"), AN["engraving"])
     write_stl(os.path.join(asm, "asm_pi_nvme.stl"), AN["pi"])
     AD = assemble(c, False, True)
-    for k in ("front_panel", "floor", "disk_cradles", "disk_bars", "usb_disk"):
-        write_stl(os.path.join(asm, f"asm_disk_{k}.stl"), AD[k])
+    A5 = assemble(c, pi=5)
+    for k in ("front_panel", "engraving", "pi"):
+        if k in A5:
+            write_stl(os.path.join(asm, f"asm_std5_{k}.stl"), A5[k])
+    for k in ("front_panel", "engraving", "pi", "floor", "disk_cradles", "disk_bars", "usb_disk"):
+        if k in AD:
+            write_stl(os.path.join(asm, f"asm_disk_{k}.stl"), AD[k])
     allm = munion(list(A.values()))
     write_stl(os.path.join(asm, "shelf_assembly.stl"), allm)
     bb = allm.bounding_box()
 
     # internal interference
     internal = []
-    for vname, V in (("std", A), ("nvme", AN), ("disk", AD)):
+    for vname, V in ((VNAME["std"], A), (VNAME["disk"], AD), (VNAME["std5"], A5), (VNAME["nvme"], AN)):
         keys = list(V)
         for i in range(len(keys)):
             for j in range(i + 1, len(keys)):
@@ -968,20 +1253,20 @@ def build(c: Cfg, root):
     rule(c.body_w <= RAIL_OPENING - 2, f"floor {c.body_w:g} mm passes between the rails ({RAIL_OPENING} mm, 1 mm per side)")
     rule(c.body_d + c.T <= MAX_DEPTH, f"depth incl. front panel {c.body_d + c.T:g} mm <= {MAX_DEPTH:g} mm")
     def depth_wo_caps(parts):
-        b = munion([m for k, m in parts.items() if k != "buttons"]).bounding_box()
+        b = munion([m for k, m in parts.items() if k not in ("buttons", "btn_cap_black", "btn_cap_red")]).bounding_box()
         return b[4] - b[1]
     cap_out = c.btn_thread + c.btn_front_h - c.btn_web - c.T
     rule(depth_wo_caps(A) <= MAX_DEPTH + 0.01,
-         f"overall depth incl. bought parts, without the button caps {depth_wo_caps(A):.1f} mm <= {MAX_DEPTH:g} mm "
+         f"overall depth incl. bought parts and the 5 V plug, without the button caps {depth_wo_caps(A):.1f} mm <= {MAX_DEPTH:g} mm "
          f"(with the caps {depth:.1f} mm)")
     rule(cap_out <= MAX_CAP_OUT, f"button caps {cap_out:.1f} mm in front of the panel (owner accepts <= {MAX_CAP_OUT:g})")
     bn = munion(list(AN.values())).bounding_box()
-    rule(bb[2] >= 0 and bb[5] <= U_TOP, f"std: everything inside its own U: z {bb[2]:.1f} ... {bb[5]:.1f} (0 ... {U_TOP:.2f})")
-    rule(bn[2] >= 0 and bn[5] <= U_TOP, f"nvme: everything inside its own U: z {bn[2]:.1f} ... {bn[5]:.1f} (0 ... {U_TOP:.2f})")
-    for nv, label in ((False, "std"), (True, "nvme")):
+    rule(bb[2] >= 0 and bb[5] <= U_TOP, f"{VNAME['std']}: everything inside its own U: z {bb[2]:.1f} ... {bb[5]:.1f} (0 ... {U_TOP:.2f})")
+    rule(bn[2] >= 0 and bn[5] <= U_TOP, f"{VNAME['nvme']}: everything inside its own U: z {bn[2]:.1f} ... {bn[5]:.1f} (0 ... {U_TOP:.2f})")
+    for nv, label in ((False, BARE), (True, VNAME["nvme"])):
         top = c.pi_z(nv) + PI_T + c.gpio_plug_h
         rule(U_TOP - top >= 4.0, f"{label}: {U_TOP - top:.1f} mm above the GPIO plugs for the wires to bend (>= 4)")
-    for nv, dk, label in ((False, False, "std"), (True, False, "nvme"), (False, True, "disk")):
+    for nv, dk, label in ((False, False, f"{VNAME['std']} / {VNAME['std5']}"), (False, True, VNAME["disk"]), (True, False, VNAME["nvme"])):
         holes = panel_openings(c, nv, dk)
         tight = [x for x in c.floor_front_tabs
                  if (rect(x - 10 - 4, c.floor_z - 4, x + 10 + 4, c.floor_top + 4) ^ holes).area() > 0.01]
@@ -991,12 +1276,16 @@ def build(c: Cfg, root):
     rule(max(pitches) - min(pitches) < 0.01 and abs(c.floor_front_tabs[0] + c.floor_front_tabs[-1]) < 0.01,
          f"floor fingers evenly spread: x = {', '.join(f'{x:.3f}' for x in c.floor_front_tabs)}")
     rule(c.floor_z >= 2.0, f"M2.5 screw heads under the floor stay in our U (floor underside {c.floor_z:g} mm)")
-    # USB disk (rbackup)
+    # USB disk (Pi 4 with USB storage)
     bd = munion(list(AD.values())).bounding_box()
     rule(bd[2] >= 0 and bd[5] <= U_TOP and depth_wo_caps(AD) <= MAX_DEPTH + 0.01,
-         f"disk: everything inside its own U and <= {MAX_DEPTH:g} mm deep without the button caps "
+         f"{VNAME['disk']}: everything inside its own U and <= {MAX_DEPTH:g} mm deep without the button caps "
          f"(z {bd[2]:.1f} ... {bd[5]:.1f}, depth {depth_wo_caps(AD):.1f})")
-    rule(c.disk_play >= 0.5, f"disk: {c.disk_play:.2f} mm play to the left side wall and to the OLED holder (>= 0.5)")
+    rule(c.disk_side_gap >= 0.5, f"disk: {c.disk_side_gap:.2f} mm play to the left side wall (>= 0.5)")
+    rule(c.disk_beside_holder or (c.disk_y0 >= c.holder_d + 0.5),
+         "disk: beside the OLED holder, or behind its plate (>= 0.5 mm)"
+         + ("" if c.disk_beside_holder else f": front face at y {c.disk_y0:.1f}, "
+            f"the USB plug reaches {c.disk_y0 + c.T:.1f} mm behind the panel front"))
     rule(c.disk_z0 >= c.floor_top + HOLDER_FOOT_T + 0.5,
          f"disk: {c.disk_z0 - c.floor_top - HOLDER_FOOT_T:.1f} mm above the OLED holder foot")
     rule(c.conn_x0 >= c.disk_x0 + 1 and c.conn_z + c.disk_conn_h / 2 <= c.disk_z1 - 0.5,
@@ -1007,11 +1296,44 @@ def build(c: Cfg, root):
     rule(c.disk_x1 <= c.board_x0 - 5 and c.disk_x1 <= c.pi_x0 - 5, "disk clear of the input board and the Pi")
     rule(c.post_x1 + CRADLE_FLANGE <= -c.btn_x - c.btn_body_d / 2 + 0.01 or min(c.cradle_y) - CRADLE_W / 2 >= c.btn_depth + 2,
          "disk cradles clear of the button bodies")
-    for nv, label in ((False, "std"), (True, "nvme")):
+    for nv, label in ((False, BARE), (True, VNAME["nvme"])):
         x0, z0, x1, z1 = c.opening(nv)
         rule(PANEL_H - z1 >= 4.0, f"{label}: material above the port opening {PANEL_H - z1:.1f} mm >= 4")
         rule(x1 <= OPENING_MAX_X, f"{label}: port opening inside the rail opening (x <= {OPENING_MAX_X:g})")
         rule(c.wi - x1 >= 4.0, f"{label}: panel between port opening and side-wall mortise {c.wi - x1:.1f} mm >= 4")
+    rule(len(engr) == 4, f"front-panel lettering on all four panels (fonts {c.font_bold}, {c.font_italic} "
+                         "in generator/fonts/)")
+    for nv, dk, key, label, pv in ((False, False, "front_panel_std", VNAME["std"], None), (False, True, "front_panel_disk", VNAME["disk"], None),
+                                   (False, False, "front_panel_std5", VNAME["std5"], 5), (True, False, "front_panel_nvme", VNAME["nvme"], None)):
+        if key not in engr:
+            continue
+        e, panel = engr[key], front_panel(c, nv, dk)
+        items = engraving_items(c, nv, dk, pv)
+
+        def gap(cs):
+            for i in range(30, 0, -1):
+                if (cs.offset(i / 10, JoinType.Round, 2.0, 24) - panel).area() < 0.001:
+                    return i / 10
+            return 0.0
+        g = gap(union([t for n, t in items if n != "frame"]))
+        frame = dict(items)["frame"]
+        fg = 0.0
+        for i in range(30, 0, -1):
+            if (frame.offset(i / 20, JoinType.Miter, 2.0) - panel).area() < 0.001:
+                fg = i / 20
+                break
+        xs = c.wo + c.slot_clear / 2 + c.frame_cut + c.frame_w / 2
+        whole = all(abs((frame ^ rect(sx * xs - 0.1, 2.0, sx * xs + 0.1, c.floor_top + 20)).area() - 0.2 * (c.floor_top + 18))
+                    < 0.01 for sx in (-1, 1))
+        rule(fg >= c.frame_cut - 0.01 and whole,
+             f"{label}: engraved lines {fg:.2f} mm from every cut edge (>= {c.frame_cut:g}), unbroken past the side-wall slots")
+        close = [f"{a} / {b}" for n, (a, ea) in enumerate(items) for b, eb_ in items[n + 1:]
+                 if (ea.offset(0.5, JoinType.Round, 2.0, 24) ^ eb_.offset(0.5, JoinType.Round, 2.0, 24)).area() > 0]
+        rule(not close, f"{label}: lettering items >= 1 mm apart" + (f" (too close: {', '.join(close)})" if close else ""))
+        eb = e.bounds()
+        rule(g >= 0.6 and max(-eb[0], eb[2]) <= RAIL_OPENING / 2 - 1,
+             f"{label}: lettering {g:.1f} mm from every cut edge (>= 0.6), inside the rail opening "
+             f"(x {eb[0]:.1f} ... {eb[2]:.1f}, z {eb[1]:.1f} ... {eb[3]:.1f})")
     keep = c.btn_keep_d / 2
     hole_r = c.btn_panel_hole / 2
     cav_z0 = c.oled_z - (c.oled_pcb_h + 0.4) / 2
@@ -1023,8 +1345,10 @@ def build(c: Cfg, root):
     rule(2 * c.btn_x - c.btn_keep_d >= 1.0, f"the two button nuts clear each other ({2 * c.btn_x - c.btn_keep_d:.1f} mm)")
     rule(abs(c.window_w / 2 - (c.btn_x + hole_r)) < 0.01,
          f"OLED window ends line up with the outer edges of the button holes (x = +/-{c.window_w / 2:.1f})")
-    rule(c.glass_x0 <= -c.window_w / 2 - 0.3 and c.window_w / 2 + 0.3 <= c.glass_x1,
-         f"OLED window inside the glass ({-c.window_w / 2 - c.glass_x0:.1f} / {c.glass_x1 - c.window_w / 2:.1f} mm to spare)")
+    over = max(c.glass_x0 + c.window_w / 2, c.window_w / 2 - c.glass_x1)
+    rule(over <= 0.6 and c.window_h <= c.oled_glass_h - 0.6,
+         f"OLED window on the glass: {c.window_w:g} wide (fixed by the cut panels) over the {c.oled_glass_w:g} mm glass, "
+         + (f"{over:.1f} mm of PCB edge shows at each end (<= 0.6)" if over > 0 else f"{-over:.1f} mm to spare"))
     rule(c.btn_z - hole_r >= c.floor_top, "button holes above the floor")
     rule(c.btn_cap_d <= c.btn_panel_hole - 1.0, f"button cap {c.btn_cap_d:g} mm passes the {c.btn_panel_hole:g} mm panel hole")
     cap_out = c.btn_thread + c.btn_front_h - c.btn_web - c.T
@@ -1053,7 +1377,7 @@ def build(c: Cfg, root):
     trap_r = (M25_NUT_AF + TRAP_PLAY) / math.sqrt(3)
     rule(c.bolt_dx + trap_r <= min(-c.foot_x0, c.foot_x1) - 1.5,
          f"nut traps >= 1.5 mm inside the foot's ends ({min(-c.foot_x0, c.foot_x1) - c.bolt_dx - trap_r:.1f} mm)")
-    for nv, label in ((False, "std"), (True, "nvme")):
+    for nv, label in ((False, BARE), (True, VNAME["nvme"])):
         lig = c.opening(nv)[0] - (c.btn_x + hole_r)
         rule(lig >= 3.0, f"{label}: panel between the red button hole and the port opening {lig:.1f} mm >= 3")
     plate_d = c.oled_stack + 0.1 + 1.8 + 1.6
@@ -1081,9 +1405,37 @@ def build(c: Cfg, root):
          f"microSD card reachable from the rear: lane x {c.lane_x0:.1f} ... {c.lane_x1:.1f} free "
          f"(input board x {c.board_x0:.1f} ... {bx1:.1f})")
     rule(c.board_x0 >= -c.wi + 2 and bx1 <= c.wi - 2, "input board between the side walls")
+    hx0, hy0, hx1, hy1 = c.sd_hole
+    rule(c.sd_hole_w >= 18.0 and hy1 - c.sd_end >= 15.0 and c.sd_hole_under >= 5.0,
+         f"microSD finger hole {c.sd_hole_w:g} x {c.sd_hole_d:g} mm (>= 18 wide): {c.sd_hole_under:g} mm under the card's "
+         f"end, {hy1 - c.sd_end:.1f} mm behind it")
+    rule(abs((hx0 + hx1) / 2 - (c.sd_x0 + c.sd_x1) / 2) < 0.01,
+         f"microSD finger hole centred on the card (x {hx0:.1f} ... {hx1:.1f}; access lane {c.lane_x0:.1f} ... {c.lane_x1:.1f})")
+    for dk, label in ((False, "floor"), (True, "floor_disk")):
+        fix = [c.pi_xy(X, Y) for X, Y in PI_HOLES] + c.board_mounts + c.holder_bolts + (c.disk_bolts if dk else [])
+        others = union([circle(x, y, M25_CLEAR) for x, y in fix] +
+                       [rect(-500, -500, 500, 500) - rect(-c.hw, 0, c.hw, c.body_d)] +
+                       [rect(a, y0, b, y1) for sx in (-1, 1) for a, b in [sorted((sx * c.wi, sx * c.wo))]
+                        for y0, y1 in c.wall_bottom_tabs])
+        g = 0.0
+        for i in range(100, 0, -1):
+            if (sd_hole(c).offset(i / 10, JoinType.Round, 2.0, 48) ^ others).area() < 0.01:
+                g = i / 10
+                break
+        rule(g >= 4.0, f"{label}: microSD finger hole {g:.1f} mm from fastener holes, mortises and edges (>= 4)")
     rule(c.board_y0 + BOARD_L <= c.body_d, "input board on the floor; J1 faces the open rear")
+    hdr_y1 = c.j1_y - c.j1_pin_back + J1_HDR_L
+    rule(hdr_y1 >= c.board_y0 + BOARD_L and c.j1_y - c.j1_pin_back >= c.board_y0,
+         f"J1 header (Phoenix 1759017) on the board, its mating face {hdr_y1 - c.board_y0 - BOARD_L:.1f} mm past the board's rear edge")
+    rule(c.j1_plug_y1 <= c.body_d - 2.0,
+         f"5 V plug (Phoenix 1757019) protected: it ends {c.body_d - c.j1_plug_y1:.1f} mm in front of the floor's rear edge (>= 2)")
+    rule(c.board_standoff == c.pi_lift and c.spacer_hole >= M25_CLEAR and c.spacer_d - c.spacer_hole >= 2.4,
+         f"printed spacers {c.spacer_d:g} x {c.pi_lift:g} mm, {c.spacer_hole:g} mm hole: 4 under the Pi, 2 under the input board "
+         f"(walls {(c.spacer_d - c.spacer_hole) / 2:.1f} mm)")
+    vmax = max((h.bounds()[3] for h in floor_vents(c)), default=0)
+    rule(vmax <= c.vent_depth - 6.0 + 0.01, f"no vents in the extra floor depth (last vent ends at y {vmax:.1f} <= {c.vent_depth - 6:g})")
 
-    fit_lines, fit_problems, sample = fit_check(c, {"std": A, "nvme (jon)": AN, "disk (rbackup)": AD})
+    fit_lines, fit_problems, sample = fit_check(c, {VNAME["std"]: A, VNAME["disk"]: AD, VNAME["std5"]: A5, VNAME["nvme"]: AN})
     problems += fit_problems
     if sample:
         mr, rc, R = sample
@@ -1092,7 +1444,7 @@ def build(c: Cfg, root):
         for k, m in A.items():
             write_stl(os.path.join(asm, f"rack_unit_{k}.stl"), place_in_rack(m, mr, rc, VIEW_U))
 
-    write_viewer(c, {"std": A, "nvme": AN, "disk": AD}, sample, os.path.join(asm, "viewer.html"), depth)
+    write_viewer(c, {"std": A, "disk": AD, "std5": A5, "nvme": AN}, sample, os.path.join(asm, "viewer.html"), depth)
 
     ps, pn = c.opening(False), c.opening(True)
     rep = ["# minirack-raspberrypi-shelf - dimensions and fit report\n",
@@ -1104,14 +1456,18 @@ def build(c: Cfg, root):
             f"| Floor (W x D) | {c.body_w:g} x {c.body_d:g} |",
             f"| Overall incl. bought parts (W x D x H) | {bb[3]-bb[0]:.1f} x {depth:.1f} x {bb[5]-bb[2]:.1f} |",
             f"| OLED window (lit area centred on x = 0) | {c.window_w:.1f} x {c.window_h:.1f} at z {c.oled_z:.2f} (panel middle {c.zmid:.2f}) |",
-            f"| Buttons (panel hole {c.btn_panel_hole:g}, mounted in the holder) | blue x = {-c.btn_x:g}, red x = {c.btn_x:g}, z {c.btn_z:.2f} |",
+            f"| Buttons (panel hole {c.btn_panel_hole:g}, mounted in the holder) | black x = {-c.btn_x:g}, red x = {c.btn_x:g}, z {c.btn_z:.2f} |",
+            f"| Front-panel lettering (engrave) | " + (f"top line cap height {c.engrave_h:g}, button labels {c.label_h:g} high; fonts "
+              f"{os.path.basename(find_font(c.font_bold))} / {os.path.basename(find_font(c.font_italic))} |"
+              if engr else "left out: font files not found |"),
             f"| OLED + button holder | plate and foot x {c.holder_x0:.1f} ... {c.holder_x1:.1f}, z up to {c.holder_top:.1f}, {c.holder_d:.1f} thick; buttons in a {c.btn_web:g} mm web, {c.btn_cbore:g} mm counterbore; floor bolts x = +/-{c.bolt_dx:.1f} |",
-            f"| Port opening std (x0, z0, x1, z1) | {ps[0]:.1f}, {ps[1]:.1f}, {ps[2]:.1f}, {ps[3]:.1f} |",
-            f"| Port opening nvme / jon | {pn[0]:.1f}, {pn[1]:.1f}, {pn[2]:.1f}, {pn[3]:.1f} |",
-            f"| Pi PCB underside above the floor top: std / jon | {c.pi_lift:g} / {c.pi_lift_nvme:g} |",
+            f"| Port opening {BARE} (x0, z0, x1, z1) | {ps[0]:.1f}, {ps[1]:.1f}, {ps[2]:.1f}, {ps[3]:.1f} |",
+            f"| Port opening {VNAME['nvme']} | {pn[0]:.1f}, {pn[1]:.1f}, {pn[2]:.1f}, {pn[3]:.1f} |",
+            f"| Pi PCB underside above the floor top: bare Pi / {VNAME['nvme']} | {c.pi_lift:g} / {c.pi_lift_nvme:g} |",
+            f"| microSD finger hole in the floor | {c.sd_hole_w:g} x {c.sd_hole_d:g} at x {c.sd_hole[0]:.1f} ... {c.sd_hole[2]:.1f}, y {c.sd_hole[1]:.1f} ... {c.sd_hole[3]:.1f} (card end at y {c.sd_end:.1f}) |",
             f"| Holder floor bolts | M2.5 x {c.T + HOLDER_FOOT_T:g} from under the floor, nut in the hex trap on top of the foot |",
-            f"| USB disk (rbackup) | x {c.disk_x0:.2f} ... {c.disk_x1:.2f}, y {c.disk_y0:.1f} ... {c.disk_y1:.1f}, z {c.disk_z0:.1f} ... {c.disk_z1:.1f}; play {c.disk_play:.2f} each side |",
-            f"| USB hole in rbackup's panel | {c.disk_hole_w:g} x {c.disk_hole_h:g} at x {(c.conn_x0 + c.conn_x1) / 2:.2f}, z {c.conn_z:.1f} |",
+            f"| USB disk ({VNAME['disk']}) | x {c.disk_x0:.2f} ... {c.disk_x1:.2f}, y {c.disk_y0:.1f} ... {c.disk_y1:.1f}, z {c.disk_z0:.1f} ... {c.disk_z1:.1f}; {c.disk_side_gap:.2f} from the left wall |",
+            f"| USB hole in the {VNAME['disk']} panel | {c.disk_hole_w:g} x {c.disk_hole_h:g} at x {(c.conn_x0 + c.conn_x1) / 2:.2f}, z {c.conn_z:.1f} |",
             f"| Disk cradles (y) / bolts | front {c.cradle_y[0]:.1f}, rear {c.cradle_y[1]:.1f} / 4 x M2.5 x 10 from under the floor + 2 x M2.5 x 10 bar screws |",
             f"| OLED holder print size | {hb[3]-hb[0]:.1f} x {hb[4]-hb[1]:.1f} x {hb[5]-hb[2]:.1f} |",
             "\n## Laser sheets (4 mm plywood, 600 x 400)\n"] + sheet_lines

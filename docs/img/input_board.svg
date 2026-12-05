@@ -137,7 +137,7 @@
 <circle cx='600' cy='480' r='3' fill='#6b5a2e'/>
 <circle cx='600' cy='510' r='3' fill='#6b5a2e'/>
 <circle cx='630' cy='210' r='3' fill='#6b5a2e'/>
-<circle cx='630' cy='240' r='29.52755905511811' fill='none' stroke='#5d6860' stroke-width='1' stroke-dasharray='3 3'/><circle cx='630' cy='240' r='17.125984251968504' fill='#ffffff' stroke='#8a7440' stroke-width='1.5'/>
+<circle cx='630' cy='240' r='35.433070866141726' fill='none' stroke='#5d6860' stroke-width='1' stroke-dasharray='3 3'/><circle cx='630' cy='240' r='17.125984251968504' fill='#ffffff' stroke='#8a7440' stroke-width='1.5'/>
 <circle cx='630' cy='270' r='3' fill='#6b5a2e'/>
 <circle cx='630' cy='300' r='3' fill='#6b5a2e'/>
 <circle cx='630' cy='330' r='3' fill='#6b5a2e'/>
@@ -145,7 +145,7 @@
 <circle cx='630' cy='390' r='3' fill='#6b5a2e'/>
 <circle cx='630' cy='420' r='3' fill='#6b5a2e'/>
 <circle cx='630' cy='450' r='3' fill='#6b5a2e'/>
-<circle cx='630' cy='480' r='29.52755905511811' fill='none' stroke='#5d6860' stroke-width='1' stroke-dasharray='3 3'/><circle cx='630' cy='480' r='17.125984251968504' fill='#ffffff' stroke='#8a7440' stroke-width='1.5'/>
+<circle cx='630' cy='480' r='35.433070866141726' fill='none' stroke='#5d6860' stroke-width='1' stroke-dasharray='3 3'/><circle cx='630' cy='480' r='17.125984251968504' fill='#ffffff' stroke='#8a7440' stroke-width='1.5'/>
 <circle cx='630' cy='510' r='3' fill='#6b5a2e'/>
 <circle cx='660' cy='210' r='3' fill='#6b5a2e'/>
 <circle cx='660' cy='240' r='3' fill='#6b5a2e'/>
@@ -215,11 +215,11 @@
 <text x='510.0' y='322.0' font-size='15' text-anchor='middle' font-weight='700' fill='#ffffff' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>+</text>
 <text x='510.0' y='365.0' font-size='11' text-anchor='middle' font-weight='600' fill='#ffffff' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>1000µF</text>
 <rect x='595.5' y='300.0' width='90.0' height='120.0' rx='3' fill='#2f8f4e' stroke='#155e2c' stroke-width='1.5'/>
-<circle cx='630' cy='330' r='18.6' fill='#c9c9c9' stroke='#555' stroke-width='1.5'/><path d='M618.0,330 L642.0,330' stroke='#555' stroke-width='3'/>
+<rect x='623.4' y='323.4' width='13.2' height='13.2' fill='#d8c27a' stroke='#7a6420' stroke-width='1'/>
 <rect x='679.5' y='322' width='8' height='16' fill='#0d3a1a'/>
 <path d='M687.5,330 L757.5,330' stroke='#d62728' stroke-width='6' stroke-linecap='round'/>
 <text x='760.5' y='335.0' font-size='13' text-anchor='start' font-weight='700' fill='#d62728' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>+5V</text>
-<circle cx='630' cy='390' r='18.6' fill='#c9c9c9' stroke='#555' stroke-width='1.5'/><path d='M618.0,390 L642.0,390' stroke='#555' stroke-width='3'/>
+<rect x='623.4' y='383.4' width='13.2' height='13.2' fill='#d8c27a' stroke='#7a6420' stroke-width='1'/>
 <rect x='679.5' y='382' width='8' height='16' fill='#0d3a1a'/>
 <path d='M687.5,390 L757.5,390' stroke='#222222' stroke-width='6' stroke-linecap='round'/>
 <text x='760.5' y='395.0' font-size='13' text-anchor='start' font-weight='700' fill='#222222' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>0V</text>
@@ -235,12 +235,13 @@
 <path d='M468.63,318.63 L405.0,144.0' stroke='#5d6860' stroke-width='1' fill='none'/><circle cx='468.63' cy='318.63' r='2.5' fill='#5d6860'/>
 <text x='411.0' y='140.5' font-size='12' text-anchor='start' font-weight='600' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>C1  1000 µF 10 V</text>
 <text x='411.0' y='155.5' font-size='12' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>long leg (+) in row E, stripe (−) in row G</text>
-<path d='M650.6692913385826,219.33070866141733 L648.0,144.0' stroke='#5d6860' stroke-width='1' fill='none'/><circle cx='650.6692913385826' cy='219.33070866141733' r='2.5' fill='#5d6860'/>
+<path d='M654.8031496062993,215.1968503937008 L648.0,144.0' stroke='#5d6860' stroke-width='1' fill='none'/><circle cx='654.8031496062993' cy='215.1968503937008' r='2.5' fill='#5d6860'/>
 <text x='654.0' y='140.5' font-size='12' text-anchor='start' font-weight='600' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>2 × M2.5 mounting hole, drill 2.9 mm</text>
-<text x='654.0' y='155.5' font-size='12' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>dashed: 5 mm keep-out for head/standoff</text>
+<text x='654.0' y='155.5' font-size='12' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>dashed: 6 mm keep-out for the printed spacer</text>
 <path d='M679.5,414.0 L726.0,552.0' stroke='#5d6860' stroke-width='1' fill='none'/><circle cx='679.5' cy='414.0' r='2.5' fill='#5d6860'/>
-<text x='732.0' y='548.5' font-size='12' text-anchor='start' font-weight='600' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>J1  screw terminal 5.08 mm</text>
-<text x='732.0' y='563.5' font-size='12' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>from the rack 5 V PSU, 0.75 mm²</text>
+<text x='732.0' y='541.0' font-size='12' text-anchor='start' font-weight='600' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>J1  Phoenix 1759017 header (MSTB 2,5/2-G-5,08)</text>
+<text x='732.0' y='556.0' font-size='12' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>drill both holes to 1.4 mm (1 × 1 mm pins)</text>
+<text x='732.0' y='571.0' font-size='12' text-anchor='start' font-weight='400' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>PSU cable: Phoenix 1757019 plug, 0.75 mm²</text>
 <text x='1100.0' y='120.0' font-size='16' text-anchor='middle' font-weight='700' fill='#1d231f' font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'>Solder side (bottom, flipped)</text>
 <rect x='869.0' y='189.0' width='462.0' height='342.0' rx='4' fill='#e9d8a6' stroke='#9b844a' stroke-width='1.5'/>
 <circle cx='1310' cy='210' r='7' fill='#d7a95a' stroke='#a87a32' stroke-width='1'/>
@@ -509,7 +510,7 @@
 <circle cx='980' cy='510' r='3' fill='#6b5a2e'/>
 <circle cx='950' cy='210' r='7' fill='#d7a95a' stroke='#a87a32' stroke-width='1'/>
 <circle cx='950' cy='210' r='3' fill='#6b5a2e'/>
-<circle cx='950' cy='240' r='29.52755905511811' fill='none' stroke='#5d6860' stroke-width='1' stroke-dasharray='3 3'/><circle cx='950' cy='240' r='17.125984251968504' fill='#ffffff' stroke='#8a7440' stroke-width='1.5'/>
+<circle cx='950' cy='240' r='35.433070866141726' fill='none' stroke='#5d6860' stroke-width='1' stroke-dasharray='3 3'/><circle cx='950' cy='240' r='17.125984251968504' fill='#ffffff' stroke='#8a7440' stroke-width='1.5'/>
 <circle cx='950' cy='270' r='7' fill='#d7a95a' stroke='#a87a32' stroke-width='1'/>
 <circle cx='950' cy='270' r='3' fill='#6b5a2e'/>
 <circle cx='950' cy='300' r='7' fill='#d7a95a' stroke='#a87a32' stroke-width='1'/>
@@ -524,7 +525,7 @@
 <circle cx='950' cy='420' r='3' fill='#6b5a2e'/>
 <circle cx='950' cy='450' r='7' fill='#d7a95a' stroke='#a87a32' stroke-width='1'/>
 <circle cx='950' cy='450' r='3' fill='#6b5a2e'/>
-<circle cx='950' cy='480' r='29.52755905511811' fill='none' stroke='#5d6860' stroke-width='1' stroke-dasharray='3 3'/><circle cx='950' cy='480' r='17.125984251968504' fill='#ffffff' stroke='#8a7440' stroke-width='1.5'/>
+<circle cx='950' cy='480' r='35.433070866141726' fill='none' stroke='#5d6860' stroke-width='1' stroke-dasharray='3 3'/><circle cx='950' cy='480' r='17.125984251968504' fill='#ffffff' stroke='#8a7440' stroke-width='1.5'/>
 <circle cx='950' cy='510' r='7' fill='#d7a95a' stroke='#a87a32' stroke-width='1'/>
 <circle cx='950' cy='510' r='3' fill='#6b5a2e'/>
 <circle cx='920' cy='210' r='7' fill='#d7a95a' stroke='#a87a32' stroke-width='1'/>

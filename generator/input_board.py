@@ -25,14 +25,14 @@ FONT = "font-family='IBM Plex Sans, Helvetica, Arial, sans-serif'"
 MONO = "font-family='IBM Plex Mono, Menlo, Consolas, monospace'"
 
 # ---------------------------------------------------------------- layout (col, row)
-J1_POS, J1_NEG = (12, 4), (12, 6)          # screw terminal, 5.08 mm = 2 holes
+J1_POS, J1_NEG = (12, 4), (12, 6)          # Phoenix 1759017 right-angle header, 5.08 mm = 2 holes (drill 1.4 mm)
 C1_POS, C1_NEG = (8, 4), (8, 6)            # radial 10 mm, 5 mm lead pitch
 D1_K, D1_A = (4, 4), (4, 8)                # axial DO-15 lying flat, band (cathode) at +5 V
 OUT_5V = [(1, 3), (1, 4)]                  # wires to Pi pins 2 and 4
 OUT_GND = [(1, 6), (1, 7)]                 # wires to Pi pins 6 and 14
 MOUNT = [(12, 1), (12, 9)]                 # M2.5 mounting holes, drilled to 2.9 mm, either side of J1
 MOUNT_R = 1.45 / 2.54 * P                  # 2.9 mm hole
-HEAD_R = 2.5 / 2.54 * P                    # 5 mm M2.5 head / standoff: keep-out
+HEAD_R = 3.0 / 2.54 * P                    # 6 mm printed spacer: keep-out
 
 # bottom-side bridges (tinned wire), per net: list of (from, to) hole pairs
 BRIDGES = {
@@ -134,13 +134,13 @@ def top_view(v):
     text(px, py - 8, "+", 15, "middle", "700", "#ffffff")
     text(cx, cy + 5, "1000µF", 11, "middle", "600", "#ffffff")
 
-    # J1: screw terminal, wire entries on the right edge
+    # J1: right-angle pluggable header, mating face at the right edge (the rear); the plug carries the wires
     (jx, jy1), (_, jy2) = v.xy(*J1_POS), v.xy(*J1_NEG)
     bx0, bx1, by0, by1 = jx - 1.15 * P, jx + 1.85 * P, jy1 - 1.0 * P, jy2 + 1.0 * P
     out.append(f"<rect x='{bx0}' y='{by0}' width='{bx1 - bx0}' height='{by1 - by0}' rx='3' fill='#2f8f4e' stroke='#155e2c' stroke-width='1.5'/>")
     for y, col, lab in ((jy1, RED, "+5V"), (jy2, BLACK, "0V")):
-        out.append(f"<circle cx='{jx}' cy='{y}' r='{0.62 * P}' fill='#c9c9c9' stroke='#555' stroke-width='1.5'/>"
-                   f"<path d='M{jx - 0.4 * P},{y} L{jx + 0.4 * P},{y}' stroke='#555' stroke-width='3'/>")
+        out.append(f"<rect x='{jx - 0.22 * P}' y='{y - 0.22 * P}' width='{0.44 * P}' height='{0.44 * P}' "
+                   f"fill='#d8c27a' stroke='#7a6420' stroke-width='1'/>")
         out.append(f"<rect x='{bx1 - 6}' y='{y - 8}' width='8' height='16' fill='#0d3a1a'/>")
         out.append(f"<path d='M{bx1 + 2},{y} L{bx1 + 2.4 * P},{y}' stroke='{col}' stroke-width='6' stroke-linecap='round'/>")
         text(bx1 + 2.5 * P, y + 5, lab, 13, weight="700", color=col)
@@ -155,9 +155,10 @@ def top_view(v):
     callout(cx - rad * 0.7, cy - rad * 0.7, v.ox + 4.5 * P, v.oy - 2.2 * P,
             [("C1  1000 µF 10 V", "600"), ("long leg (+) in row E, stripe (−) in row G", "400")])
     callout(jx + HEAD_R * 0.7, v.xy(*MOUNT[0])[1] - HEAD_R * 0.7, v.ox + 12.6 * P, v.oy - 2.2 * P,
-            [("2 × M2.5 mounting hole, drill 2.9 mm", "600"), ("dashed: 5 mm keep-out for head/standoff", "400")])
+            [("2 × M2.5 mounting hole, drill 2.9 mm", "600"), ("dashed: 6 mm keep-out for the printed spacer", "400")])
     callout(bx1 - 6, by1 - 6, v.ox + 15.2 * P, v.oy + 11.4 * P,
-            [("J1  screw terminal 5.08 mm", "600"), ("from the rack 5 V PSU, 0.75 mm²", "400")])
+            [("J1  Phoenix 1759017 header (MSTB 2,5/2-G-5,08)", "600"), ("drill both holes to 1.4 mm (1 × 1 mm pins)", "400"),
+             ("PSU cable: Phoenix 1757019 plug, 0.75 mm²", "400")])
 
 
 def bottom_view(v):

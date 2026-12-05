@@ -2,14 +2,14 @@
 
 Instructions for anyone (human or AI agent) changing this project. [README.md](README.md) is the builder's guide.
 
-This is a **separate project** from `../minirack`. Never modify anything in `../minirack`; this project only *reads* its generator for the fit check. Never change anything on the Pis themselves (pooky, jon, vpn, rbackup) without the owner's explicit go-ahead.
+This is a **separate project** from `../minirack`. Never modify anything in `../minirack`; this project only *reads* its generator for the fit check. Never change anything on the owner's Pis themselves without the owner's explicit go-ahead.
 
 ## 1. Sources of truth
 
 | What | Source | Output |
 |---|---|---|
 | Case geometry, laser/print files, assembly, viewer, fit report | [generator/shelf.py](generator/shelf.py) + [generator/viewer_template.html](generator/viewer_template.html) | `laser/`, `print/`, `assembly/` |
-| README pictures of the case | [generator/render_png.py](generator/render_png.py) | `docs/img/shelf_*.png`, `in_rack.png` |
+| README pictures of the case (Pi 4 iso at the top with the other three versions small below it; all four fronts in §7, in the version order) | [generator/render_png.py](generator/render_png.py) | `docs/img/shelf_*.png`, `in_rack.png` |
 | Wiring diagram | [generator/wiring.py](generator/wiring.py) (stdlib only) | `docs/img/wiring.svg` |
 | Input board build drawing | [generator/input_board.py](generator/input_board.py) (stdlib only) | `docs/img/input_board.svg` |
 | Display software | [software/](software/) + [.github/workflows/oled-status.yml](.github/workflows/oled-status.yml) | Docker image `pa3hcm/oled-status` on Docker Hub (arm64 + arm/v7) |
@@ -30,10 +30,13 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
 | Requirement | How it is met |
 |---|---|
 | 10" rack, 1U, fits the minirack | 254 × 43.66 mm panel; the fit check passes in **every U** of 4/6/8/10/12U |
-| Depth ≤ 150 mm, button caps excluded (owner) | panel 4 + floor 143 = 147; the caps stick out 7 mm more (`MAX_CAP_OUT` 8); rules in the fit report |
+| Depth ≤ 160 mm, button caps excluded (owner; raised from 150 so the 5 V plug is protected) | panel 4 + floor 153 = 157; the plug in J1 ends ≥ 2 mm inside the floor; the caps stick out 7 mm more (`MAX_CAP_OUT` 8); rules in the fit report |
+| No extra vents in the added depth (owner) | vents only within `vent_depth` (143): the honeycomb grid is laid out over that area, so the pattern is identical to the 143 mm floor |
+| Printed spacers (owner) | 6 per shelf, 5 mm high, Ø6 with a 3 mm hole (`spacer()`, `print/spacer.stl`): 4 under the Pi, 2 under the input board (`board_standoff` = `pi_lift` = 5). M2.5 × 14 from under the floor, nut on top |
+| Pluggable 5 V input (owner) | J1 = Phoenix 1759017 (MSTB 2,5/2-G-5,08) right-angle header on the input board, mating face to the rear; Phoenix 1757019 (MSTB 2,5/2-ST-5,08) screw plug on the PSU cable. Only the Pi shelves (owner); the PSU shelf keeps its screw terminals |
 | Input board accessible from the rear | board behind the Pi, J1 facing the open rear (no rear wall) |
-| Front panel: display centred horizontally, blue button left, red button right, both **below** the display (owner accepted the display ~8 mm above mid-height); Pi ports on the right | OLED lit area at x = 0, z = `oled_z`; buttons at ±`btn_x`, z = `btn_z` (0 → computed); Pi at `pi_x0` |
-| Buttons: TC-MT250ABL (blue, display), TC-MT250ART (red, reset), M7; made for panels up to 2 mm | 7.2 mm hole through a `btn_web` (1.5 mm) web at the front of the holder plate; the switch goes in from the back, its Ø9.5 body in a counterbore `btn_cbore` (11 mm as printed; ≥ 10 mm and ≥ body + 0.6); the nut goes on the front and sits inside the 12 mm panel hole (owner) |
+| Front panel: display centred horizontally, black button left, red button right, both **below** the display (owner accepted the display ~8 mm above mid-height); Pi ports on the right | OLED lit area at x = 0, z = `oled_z`; buttons at ±`btn_x`, z = `btn_z` (0 → computed); Pi at `pi_x0` |
+| Buttons: TRU COMPONENTS MT250 series, black (display; replaced the blue TC-MT250ABL, owner), TC-MT250ART (red, reset), M7; made for panels up to 2 mm | 7.2 mm hole through a `btn_web` (1.5 mm) web at the front of the holder plate; the switch goes in from the back, its Ø9.5 body in a counterbore `btn_cbore` (11 mm as printed; ≥ 10 mm and ≥ body + 0.6); the nut goes on the front and sits inside the 12 mm panel hole (owner) |
 | Red button resets the Pi | Pi 4: J2 RUN + GND. Pi 5 has no RUN pin: J2 power-button pads (owner agreed) |
 | Pi powered over GPIO from the rack 5 V PSU | input board → pins 2, 4 (5 V), 6, 14 (GND) |
 | 128x32 OLED only | software and holder are 128x32 only |
@@ -41,8 +44,9 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
 | OLED holder is L-shaped and bolted to the floor | upright plate with the module pocket against the panel back; foot bolted through the floor (2 × M2.5); no screws through the front panel. Plate and foot are equally wide (owner's choice) |
 | OLED holder prints without supports | printed standing on its foot (as installed). The pocket, relief and pin-slot ceilings are 45° ramps rising to the front (the rim above the pocket widens towards the top, `HOLDER_RIM` thick at the front); the button holes and counterbores stay round (owner's choice) |
 | Buttons mount **only** in the holder | the holder plate carries the buttons (switch from the back, nut on the front); the front panel has 12 mm clearance holes (`btn_panel_hole`) for the caps. Buttons sit side by side below the window, `btn_gap` (3 mm) of panel between their holes |
-| Panel holes line up with the OLED window | the window is widened (`window_w` = 2·`btn_x` + hole) so its ends line up with the holes' outer edges; it must stay inside the OLED glass |
-| rbackup carries a USB disk (82 × 111 × 15 mm, no mounting holes) | front left, connector face against the front panel; 18 × 10 mm panel hole in front of the connector (right edge 22 mm from the disk's right side); printed clamp: 2 cradles bolted to the floor + 2 clamp bars; side walls moved 1.5 mm out (`wall_inset` 2.5) to make room (owner's choice) |
+| Panel holes line up with the OLED window | the window is widened (`window_w` = 2·`btn_x` + hole) so its ends line up with the holes' outer edges. The panels are cut: the window stays 27 mm, 0.5 mm wider than the 26 mm glass at each end (owner: don't move front-panel holes) |
+| Front-panel lettering (owner) | engraved in Poppins (owner): top right "HCM" bold + "rack" italic; top left the shelf title in italic with the Pi model (owner), e.g. "Raspberry Pi 4 Shelf with USB storage"; `{pi}` in `title_*` is filled from `pi_std` / `pi_disk` / `pi_nvme`, so title and port labels always agree; "Status" above the black button, "Pwr/Rst" above the red one; "USB 2.0" / "USB 3.0" / "Ethernet" below the Pi's ports; "USB storage" below the disk's USB hole; engraved lines: vertical over the side walls, horizontal through the top line, no line where text is. All lettering shows in the renders and the viewer |
+| The Pi 4 with USB storage shelf carries a USB disk (82 × 111 × 15 mm, no mounting holes) | front left, connector face just behind the OLED holder plate (6.8 mm behind the panel); 18 × 10 mm panel hole in front of the connector (right edge 22 mm from the disk's right side); printed clamp: 2 cradles bolted to the floor + 2 clamp bars; side walls moved 1.5 mm out (`wall_inset` 2.5) to make room (owner's choice) |
 | All fasteners M2.5 | Pi, input board and OLED holder all use M2.5 (2.9 mm clearance, `M25_CLEAR`); don't introduce other sizes |
 
 ## 3. Coordinates and interface
@@ -57,10 +61,13 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
   - panel cut-outs stay within |x| ≤ 104
   - nothing above z = 44.05 (the next U)
 - **Variants:**
-  - `std`: pooky, vpn (bare Pi, `pi_lift`).
-  - `disk`: rbackup, `std` plus the USB disk. It has its own front panel and floor.
-  - `nvme`: jon (`pi_lift_nvme`); only the front panel differs.
-  - All three are checked (overlaps, rules, every U of every rack height).
+  - Order and names (owner), everywhere in docs, reports, renders and the viewer: **Pi 4**, **Pi 4 with USB storage**, **Pi 5**, **Pi 5 with NVMe**. Code keys: `std`, `disk`, `std5`, `nvme`.
+  - `std` (Pi 4): bare Pi on printed spacers (`pi_lift`).
+  - `disk` (Pi 4 with USB storage): `std` plus the USB disk. It has its own front panel and floor.
+  - `std5` (Pi 5, owner): the plain shelf with a bare Pi 5, "Raspberry Pi 5 Shelf". Same cut-outs as `std`; its own front panel only for the lettering (Pi 5 title and port order), `shelves_std5` (1) to cut. Code: `pi=5` passed to `assemble()` / `engraving()`.
+  - `nvme` (Pi 5 with NVMe): Pi 5 on its NVMe base (`pi_lift_nvme`); only the front panel differs.
+  - **No hostnames** (owner) in the documentation, reports, renders or viewer: name shelves by version only.
+  - All four are checked (overlaps, rules, lettering, every U of every rack height).
 
 ## 4. Design rules (all in the fit report)
 
@@ -72,7 +79,7 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
   - The 12 mm panel holes stay below the OLED pocket (≥ 0.5 mm) and are filled all round by the holder plate.
   - ≥ 3 mm of panel between the two button holes, and between a button hole and the port opening.
   - The two button nuts clear each other (≥ 1 mm).
-  - The window ends line up with the holes' outer edges, and the window stays ≥ 0.3 mm inside the glass.
+  - The window ends line up with the holes' outer edges; at most 0.6 mm of it may overhang each end of the glass.
   - The counterbores clear the holder foot; this sets `btn_z` (foot top + counterbore/2 + 0.2). The corner fillet is cut away behind the buttons.
   - The button nuts (front) fit inside the panel holes: across corners + 1 ≤ `btn_panel_hole`, thickness ≤ panel.
   - The floor bolts sit outside the button holes, as far out as the foot allows (nut traps ≥ 1.5 mm inside its ends). Their nuts and bolt ends (flush with the foot top) stay ≥ 0.5 mm below the switch bodies. The M2.5 nuts go into their traps before the buttons; the switch bodies then keep them there.
@@ -82,17 +89,18 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
   - Thread ≥ web + nut + 0.5 mm.
   - The holder stays ≥ 1 mm from the Pi.
 - **OLED holder:**
-  - Plate and foot are equally wide; the plate width is set by the OLED pocket and the buttons (widening it would take the USB disk's play on rbackup).
+  - Plate and foot are equally wide; the plate width is set by the OLED pocket and the buttons (the display is centred on its PCB, owner).
   - The nuts on the foot clear the corner fillet.
   - The bolts sit in solid floor.
   - The foot clears the floor vents.
   - The OLED plug clears the foot.
 - **Ports:** the port faces sit `port_recess` behind the panel front; the PCB edge stays behind the panel. The opening is 1 mm around the port span of a Pi 4 and a Pi 5 (`PORT_Y0` … `PORT_Y1`).
 - **GPIO plugs:** ≥ 4 mm between the top of the Dupont plugs and the next U, so the wires can bend.
-- **Floor vents** (`floor_vents()`): a honeycomb like the minirack's top/bottom panels (owner's choice): pointy-top hexagons `vent_hex` (10 mm across the flats), `vent_web` (3.5 mm, ≥ 3), every other row shifted half a pitch, centred on x = 0. A hexagon is kept only when it lies fully inside the floor, ≥ 6 mm from its edges, ≥ 3 mm from the side walls over their full length (not just their mortises), ≥ 4 mm from every fastener hole, and not under the holder foot. Never place vents by hand.
+- **Floor vents** (`floor_vents()`): a honeycomb like the minirack's top/bottom panels (owner's choice): pointy-top hexagons `vent_hex` (10 mm across the flats), `vent_web` (3.5 mm, ≥ 3), every other row shifted half a pitch, centred on x = 0. A hexagon is kept only when it lies fully inside the floor, ≥ 6 mm from its edges, ≥ 3 mm from the side walls over their full length (not just their mortises), ≥ 4 mm from every fastener hole, ≥ `vent_web` from the microSD finger hole, and not under the holder foot. The owner left out the row nearest the front panel (`vent_skip_front` = 1: the first rows that contain vents are dropped) and the area behind the Pi, right of the input board (rear right corner, next to the microSD finger hole). Never place vents by hand.
 - **Floor fingers** into the front panel: `floor_tabs` (4) fingers, 20 mm wide, spread evenly between the side walls. Every finger slot keeps ≥ 4 mm of panel to the button holes, OLED window and port opening (both variants).
-- **USB disk (rbackup):**
-  - ≥ 0.5 mm play to the left wall and the OLED holder (`disk_play`).
+- **USB disk (Pi 4 with USB storage):**
+  - `disk_side_gap` (0.65) from the left wall; this fixes the USB hole in the cut panel, so don't change it.
+  - Where the disk overlaps the OLED holder in x (it does, since the display is centred), it sits ≥ 0.5 mm behind the holder plate (`disk_holder_gap`). The fit report states how far the USB plug must reach. The holder's corner fillet is cut away under the disk.
   - The disk sits ≥ 0.5 mm above the holder foot (`CRADLE_T` 6 mm, so the M2.5 × 10 floor bolts end flush under the disk).
   - ≥ 4 mm of panel around the USB hole.
   - The rear stop stays on the floor.
@@ -101,6 +109,7 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
 - **Input board:**
   - It sits behind the Pi, on the floor, with J1 at the rear.
   - It stays out of the microSD access lane: the card (`SD_Y0` … `SD_Y1`) plus `sd_lane` (6 mm) on each side, from the card to the open rear.
+- **microSD finger hole** (owner: swapping the card was hard): a rounded hole in the floor, `sd_hole_w` × `sd_hole_d` (25 × 26, owner: 25 wide), centred on the card, starting `sd_hole_under` (8 mm) under the card's end. It may be 0.5 mm wider than the access lane on each side (the lane keeps the input board clear above the floor; widening the lane would move the board's floor holes). Rules: ≥ 18 mm wide, ≥ 5 mm under the card, ≥ 15 mm behind it, centred on the card, ≥ 4 mm from fastener holes, mortises and edges on both floors.
   - With `board_x` = 0 it is placed just left of that lane.
 - **Assembly:**
   - Glued: panel, floor and side walls.
@@ -113,8 +122,15 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
 - **Laser files:**
   - SVG with red `#ff0000` 0.1 mm cut lines and a blue do-not-cut sheet outline.
   - DXF R2010 in mm, layer `CUT`.
+  - Front-panel lettering: filled outlines, SVG group `engrave` (black fill), DXF layer `ENGRAVE`; not kerf-compensated; turned with its panel when nested. ≥ 0.6 mm from every cut edge and inside the rail opening (checked).
+  - Fonts: Poppins Bold and Italic in `generator/fonts/` with their `OFL.txt` (SIL OFL 1.1, named in README §8; keep the license file with them). Outlines come from the font files via `fontTools` (installed with `ezdxf`). Missing fonts are a FAIL.
+  - The top line is sized by cap height (`engrave_h`); all labels share one size, set by the ink height of the taller button label (`label_h`, slash included). Button labels are centred between the button hole and the window.
+  - Port labels follow the Pi model behind each panel (`pi_std` / `pi_disk` / `pi_nvme`, `PI_PORTS`; the Pi 5 swaps Ethernet and USB 2.0; the 3D Pi uses the same layout). They go `label_gap` below the port opening (owner: port labels below the ports). "USB storage" goes `label_gap` below the disk's USB hole.
+  - Frame (owner): `frame_w` lines; vertical just outside the side walls' outer faces (owner: the line stays visible after cutting), `frame_cut` (0.4) outside their slots so they run unbroken from the panel bottom up to the top line's mid-height; horizontal at that height between them, with `frame_gap` around the title and the brand; `frame_stub` of line between each corner and the text. Lines are clipped `frame_cut` from every cut; text keeps ≥ 0.6 mm. Both checked.
+  - Lettering items stay ≥ 1 mm apart (checked).
+  - 3D model: the lettering is a dark part (`engraving`) in a flush `ENGRAVE_D` (0.3 mm) recess in the panel face, so the renders, the in-rack picture and the viewer show it. Keep it in every image and viewer version.
   - Kerf is applied once, at export.
-  - Parts are auto-nested on 600 × 400 sheets in the quantities `shelves_std` / `shelves_disk` / `shelves_nvme`.
+  - Parts are auto-nested on 600 × 400 sheets in the quantities `shelves_std` / `shelves_disk` / `shelves_std5` / `shelves_nvme`.
 - **Print files:**
   - STL in print orientation, no supports.
   - Nut traps are M2.5 nut AF + 0.3 (`TRAP_PLAY`), nut thickness + 0.2 deep, with ≥ 1.5 mm of material around them.
@@ -124,10 +140,11 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
 - **Viewer:**
   - Self-contained.
   - Loads only three.js r128 (cdnjs) and OrbitControls 0.128.0 (jsDelivr).
-  - Has a version switch: Plain / NVMe / Disk (`VIEW_VARIANTS`), with `#std`, `#nvme` or `#disk` in the URL.
+  - Has a version switch: Pi 4 / Pi 4 with USB storage / Pi 5 / Pi 5 with NVMe (`VIEW_VARIANTS`), with `#std`, `#disk`, `#std5` or `#nvme` in the URL.
   - Parts with the same geometry in every version are stored once; others are stored per distinct geometry, tagged with their versions (`vs`).
   - One list entry per part. Entries that don't exist in the current version are hidden.
   - Also shows the shelf in U3 of the 8U minirack.
+- **Colours in images and the viewer:** the button caps are separate parts in their real colours, `btn_cap_black` (display, left) and `btn_cap_red` (reset, right); thread, nut and body stay metal (`buttons`). Keep them in sync with the bought buttons.
 - **Diagrams:** after every change, look at the rendered SVG. Check for overlapping labels, and that nothing is off the canvas.
 - **Wiring:** the diagram's pin numbers must match `software/` (`BUTTON_GPIO` = 26) and the README.
 
@@ -144,9 +161,10 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
 
 ## 7. Open assumptions (MEASURE)
 
-- **OLED module:** PCB 39 × 12 mm (measured 38, but the first print was 1 mm too tight; widened on the pin side so the glass and window stay put). Still to measure: glass 30 mm wide starting 1.8 mm from the PCB end away from the pins, lit area 22.4 × 5.6 mm, lit-area centre 16 mm from the PCB end away from the pins, glass + PCB 2.8 mm.
-- **Buttons:** inserted from the back, nut on the front (owner). Clamping range up to 2 mm (owner). From [Conrad's drawing](https://www.conrad.com/en/p/tru-components-tc-15283060-pushbutton-250-v-ac-1-a-1-x-off-on-momentary-o-x-h-9-5-mm-x-29-mm-1-pc-s-bulk-3820765.html) of the TC-15283060 (same series, assumed identical to the blue/red ones): M7 × 0.75 thread 6 mm in front of the shoulder, Ø9.5 body 10 mm + solder lugs 6.5 mm behind it, Ø6 plunger 3.5 + cap 3 mm in front of the thread, panel cut-out 7 mm. Still to measure: the nut (assumed 10.4 mm across corners, 2 mm thick).
+- **OLED module:** PCB 39 × 12 mm (measured 38, but the first print was 1 mm too tight; widened on the pin side so the glass and window stay put). Display (glass) 26 × 11 mm, centred on the PCB (owner). Still to measure: lit area 22.4 × 5.6 mm (assumed centred on the glass), glass + PCB 2.8 mm.
+- **Buttons:** inserted from the back, nut on the front (owner). Clamping range up to 2 mm (owner). From [Conrad's drawing](https://www.conrad.com/en/p/tru-components-tc-15283060-pushbutton-250-v-ac-1-a-1-x-off-on-momentary-o-x-h-9-5-mm-x-29-mm-1-pc-s-bulk-3820765.html) of the TC-15283060 (same series, assumed identical to the black/red ones): M7 × 0.75 thread 6 mm in front of the shoulder, Ø9.5 body 10 mm + solder lugs 6.5 mm behind it, Ø6 plunger 3.5 + cap 3 mm in front of the thread, panel cut-out 7 mm. Still to measure: the nut (assumed 10.4 mm across corners, 2 mm thick).
 - **Pi:** the ports stick out 3.0 mm past the PCB edge; tallest port 16 mm.
-- **jon:** the Pi's underside sits 14 mm above the shelf floor on the NVMe base.
-- **rbackup:** not surveyed yet; assumed to be a bare Pi (std Pi height) with the USB disk.
+- **J1 mated length:** header body `j1_pin_back` (3 mm) in front of its pins, plug overlapping the header by `j1_engage` (7.5 mm); datasheet: header 12 × 10.16 × 8.6, plug 18.3 × 10.16 × 15.
+- **Pi 5 with NVMe:** the Pi's underside sits 14 mm above the shelf floor on the NVMe base.
+- **Pi 4 with USB storage:** assumed to be a bare Pi 4 (std Pi height, `pi_disk` = 4 for the title and port labels).
 - **USB disk:** connector centre 7.5 mm above the disk's underside (`disk_conn_dz`), i.e. centred.
