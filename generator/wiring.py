@@ -19,11 +19,11 @@ import sys
 W, H = 1600, 1000
 NET = {  # net: (colour, legend)
     "5V": ("#d62728", "+5 V from the rack PSU (pins 2, 4)"),
-    "GND": ("#222222", "GND (pins 6, 14 power; 9 OLED; 39 blue button; J2)"),
+    "GND": ("#222222", "GND (pins 6, 14 power; 9 OLED; 39 black button; J2)"),
     "3V3": ("#f28e00", "+3.3 V from the Pi (pin 1), OLED supply"),
     "SDA": ("#1f6fd1", "I2C SDA, GPIO2 (pin 3)"),
     "SCL": ("#b8a000", "I2C SCL, GPIO3 (pin 5)"),
-    "BTN": ("#8e44ad", "blue button (display), GPIO26 (pin 37), internal pull-up"),
+    "BTN": ("#8e44ad", "black button (display), GPIO26 (pin 37), internal pull-up"),
     "RUN": ("#8b1a1a", "red button: Pi 4 RUN (J2) / Pi 5 power button (J2)"),
 }
 BG = "#ffffff"
@@ -149,9 +149,9 @@ def draw_front():
     # push button
     bx0, by0, bx1, by1 = 96, 690, 330, 790
     box(bx0, by0, bx1, by1, "#3a3a3a", "#111")
-    parts.append(f"<circle cx='{bx0 + 50}' cy='{by0 + 50}' r='26' fill='#2f6fd1' stroke='#173d7a' stroke-width='2'/>")
-    text(bx0 + 92, by0 + 26, "blue button", 13, weight="600", color="#fff", layer=parts)
-    text(bx0 + 92, by0 + 42, "TC-MT250ABL · display", 11, color="#ddd", layer=parts)
+    parts.append(f"<circle cx='{bx0 + 50}' cy='{by0 + 50}' r='26' fill='#151515' stroke='#9a9a9a' stroke-width='2'/>")
+    text(bx0 + 92, by0 + 26, "black button", 13, weight="600", color="#fff", layer=parts)
+    text(bx0 + 92, by0 + 42, "MT250 black · display", 11, color="#ddd", layer=parts)
     b = {"1": by0 + 64, "2": by0 + 86}
     for name, y in b.items():
         pad(bx1 - 12, y, name, "r")
@@ -210,14 +210,14 @@ def draw_power():
     text(dx + 22, 322, "P6KE6.8A", 11)
     text(dx + 22, 337, "band → +5 V", 11, color=MUTED)
 
-    # J1 screw terminal on the right edge
+    # J1 pluggable header on the right edge (Phoenix 1759017 + 1757019 plug)
     jx = px1 - 26
     box(jx - 16, rail5 - 26, jx + 16, railg + 26, "#2f8f4e", "#155e2c", r=3)
     for y, net, lab in ((rail5, "5V", "+5V"), (railg, "GND", "GND")):
         parts.append(f"<circle cx='{jx}' cy='{y}' r='9' fill='#c9c9c9' stroke='#555' stroke-width='1.5'/>")
         parts.append(f"<path d='M{jx-6},{y} L{jx+6},{y}' stroke='#555' stroke-width='2'/>")
         wire(net, (px1 - 40, y), (jx - 9, y))
-    text(px1, py1 + 22, "J1  2-pin screw terminal, 5.08 mm", 12, "end", "600")
+    text(px1, py1 + 22, "J1  Phoenix 1759017 header + 1757019 plug, 5.08 mm", 12, "end", "600")
 
     # incoming supply
     for y, net, lab in ((rail5, "5V", "+5 V"), (railg, "GND", "0 V")):
