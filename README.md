@@ -136,7 +136,7 @@ This starts two containers:
 
 `oled-status` runs with a read-only filesystem, no capabilities and host networking (so it shows the Pi's own hostname, IP and interfaces, and reaches services on 127.0.0.1). It reads the host's `/proc`, `/sys` and `/` read-only.
 
-Logs: `docker logs -f oled-status`. Stopping the container clears the display.
+Logs: `docker logs -f oled-status` (the app logs to stdout). Every button press logs a line, for example `button: short press, next page: docker` or `button: long press, display always on`. Stopping the container clears the display.
 
 ## 4. What it shows
 
