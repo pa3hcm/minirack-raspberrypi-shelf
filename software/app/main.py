@@ -139,14 +139,20 @@ class App:
             if not self.disp.on or not self.awake(now) or self.dimmed():
                 # blank or dimmed: show the display fully, stay on this page
                 self.bright = True
+                action = "wake"
             else:
                 self.page = (self.page + 1) % len(self.pages())
+                action = f"next page: {self.pages()[self.page]}"
             self.next_page = now + self.cfg.page_s  # the shown page gets its full time
             self.wake(now)
         elif ev == LONG:
             self.stay_on = not self.stay_on
             self.toast = ("display: always on" if self.stay_on else "display: auto off", now + 2)
             self.wake(now)
+            action = "display always on" if self.stay_on else "display auto off"
+        else:
+            return
+        log.info("button: %s press, %s", ev, action)
 
     def poll(self, now: float) -> None:
         host = self.host.collect()
@@ -230,7 +236,7 @@ class App:
 
 
 def main() -> None:
-    logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.basicConfig(stream=sys.stdout, level=os.environ.get("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     app = App(Config())
 
     def stop(signum, _frame):

@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import logging
 import sys
 from pathlib import Path
 
@@ -167,6 +168,17 @@ def app(tmp_path, monkeypatch):
     a.host, a.docker = FakeHost(), FakeDocker()
     a.disp.open()
     return a
+
+
+def test_button_press_is_logged(app, caplog):
+    caplog.set_level(logging.INFO, logger="oled-status")
+    t = 1000.0
+    app.awake_until = t + 30
+    app.step(t)
+    app.on_button(SHORT, t + 1)
+    app.on_button(LONG, t + 2)
+    lines = [r.getMessage() for r in caplog.records if r.getMessage().startswith("button:")]
+    assert lines == [f"button: short press, next page: {app.pages()[1]}", "button: long press, display always on"]
 
 
 def test_timeout_button_and_alert(app):
