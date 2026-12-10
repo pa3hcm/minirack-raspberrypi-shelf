@@ -55,7 +55,7 @@ class Config:
     driver: str = field(default_factory=lambda: os.environ.get("OLED_DRIVER", "ssd1306"))
     bus: int = field(default_factory=lambda: env_int("I2C_BUS", 1))
     address: int = field(default_factory=lambda: env_int("I2C_ADDR", 0x3C))
-    rotate: int = field(default_factory=lambda: env_int("OLED_ROTATE", 0))  # 0..3, x90 degrees
+    rotate: int = field(default_factory=lambda: env_int("OLED_ROTATE", 2))  # 0..3, x90 degrees
     pages: list[str] = field(default_factory=lambda: [p.strip() for p in os.environ.get("PAGES", "").split(",") if p.strip()])
     page_s: int = field(default_factory=lambda: env_int("PAGE_SECONDS", 5))
     poll_s: int = field(default_factory=lambda: env_int("POLL_SECONDS", 5))
