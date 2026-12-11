@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Ernest Neijenhuis
 # SPDX-License-Identifier: CC-BY-NC-4.0
-"""Render every page (128x32) with sample data into one contact
+"""Render every page (128x64) with sample data into one contact
 sheet (white-on-black, scaled up), for checking layouts without hardware.
 
     python tools/preview.py [out.png]
@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.collectors.checks import DiskUse, DnsResult, IfaceRate, MdArray, StorageResult, VpnResult  # noqa: E402
 from app.collectors.docker_status import DockerStatus, Problem  # noqa: E402
 from app.collectors.host import HostStatus  # noqa: E402
-from app.pages import PAGES, Snapshot, render  # noqa: E402
+from app.pages import PAGES, SIZE, Snapshot, render  # noqa: E402
 
 G = 1 << 30
 HOST = HostStatus(
@@ -72,7 +72,7 @@ def frames():
 
 def main(out: str) -> None:
     items = list(frames())
-    cell_w, cell_h = 128 * SCALE + 2 * PAD, 32 * SCALE + 2 * PAD + 14
+    cell_w, cell_h = SIZE[0] * SCALE + 2 * PAD, SIZE[1] * SCALE + 2 * PAD + 14
     per_row = 2
     rows = (len(items) + per_row - 1) // per_row
     sheet = Image.new("RGB", (cell_w * per_row, cell_h * rows), (40, 40, 44))

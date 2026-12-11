@@ -4,8 +4,7 @@
 
 Each glyph is 5 column bytes, bit 0 = top row; only g j p q y use
 row 7 (descenders). A character cell is 6 x 8 px
-(1 px gap right and below), giving 21 x 4 characters on 128x32 and
-10 x 4 on 64x32. `scale=2` draws a 12 x 16 cell for big numbers.
+(1 px gap right and below), giving 21 x 8 characters on 128x64. `scale=2` draws a 12 x 16 cell for big numbers.
 """
 
 from __future__ import annotations

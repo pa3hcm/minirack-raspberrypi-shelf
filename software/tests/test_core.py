@@ -19,7 +19,7 @@ from app.collectors.checks import (  # noqa: E402
 from app.collectors.docker_status import DockerStatus, Problem, classify, summarize  # noqa: E402
 from app.collectors.host import HostCollector, HostPaths, HostStatus, parse_cpu_times, parse_meminfo, parse_os_release, short_model  # noqa: E402
 from app.main import App, Config, in_hours, parse_hours  # noqa: E402
-from app.pages import COLS, PAGES, Snapshot, fmt_bytes, fmt_rate, fmt_uptime, render  # noqa: E402
+from app.pages import COLS, PAGES, ROWS, Snapshot, fmt_bytes, fmt_rate, fmt_uptime, render  # noqa: E402
 
 
 # ------------------------------------------------------------------ docker
@@ -109,9 +109,32 @@ def test_pages_fit(page):
     alerts = [f"alert number {i} with a long text" for i in range(6)]
     for snap in (Snapshot(host, dk, 0.0, LONG_CHECKS, alerts), Snapshot(host, DockerStatus(False, "X"), 0.0)):
         lines = PAGES[page](snap)
-        assert len(lines) == 4
+        assert len(lines) == ROWS == 8
         assert all(len(line.text) <= COLS for line in lines), [line.text for line in lines]
-        assert render(lines).size == (128, 32)
+        assert render(lines).size == (128, 64)
+
+
+def test_long_lists_say_how_many_are_left_out():
+    host = HostStatus(hostname="pi")
+    dk = DockerStatus(True, None, "28.3.2", 1, 20, [Problem(f"c{i}", "dead") for i in range(12)])
+    lines = [line.text for line in PAGES["docker"](Snapshot(host, dk, 0.0))]
+    assert lines[0].startswith("DOCKER") and lines[-1] == "+6 more" and sum("c" in t and "dead" in t for t in lines) == 6
+    alerts = [f"alert {i}" for i in range(8)]
+    assert [line.text for line in PAGES["alerts"](Snapshot(host, dk, 0.0, {}, alerts))][-1].endswith("alert 7")
+    alerts.append("alert 8")
+    assert [line.text for line in PAGES["alerts"](Snapshot(host, dk, 0.0, {}, alerts))][-1] == "+2 more"
+
+
+def test_vpn_clients_leave_room_for_the_interfaces():
+    r = VpnResult(True, True, [f"client-{i}" for i in range(30)], [IfaceRate("wg0", True, 1.0, 1.0), IfaceRate("tun0", False)])
+    lines = [line.text for line in PAGES["vpn"](Snapshot(HostStatus(), DockerStatus(), 0.0, {"vpn": r}))]
+    assert lines[0].startswith("OpenVPN") and lines[-3] == "..." and lines[-2].startswith("wg0") and "tun0 DOWN" in lines[-1]
+
+
+def test_system_page_bars():
+    h = HostStatus(cpu_pct=50.0, mem_used=1, mem_total=4, disk_used=None, disk_total=None)
+    lines = [line.text for line in PAGES["system"](Snapshot(h, DockerStatus(), 0.0))]
+    assert lines[1] == "█" * 10 + "-" * 11 and lines[4] == "█" * 5 + "-" * 16 and lines[6] == ""
 
 
 def test_short_hostname_on_host_page():
@@ -521,21 +544,22 @@ def test_ssd1306_driver_writes(monkeypatch):
     monkeypatch.setattr(d.os, "close", lambda fd: None)
     monkeypatch.setattr(d.fcntl, "ioctl", lambda fd, req, arg: ioctls.append((req, arg)))
 
-    disp = d.Display(128, 32, "ssd1306", 1, 0x3C, 0)
+    disp = d.Display(128, 64, "ssd1306", 1, 0x3C, 0)
     assert disp.open() and ioctls == [(d.I2C_SLAVE, 0x3C)]
     init = writes[0]
-    assert init[0] == 0x00 and init[1] == 0xAE and bytes([0xA8, 31]) in init and bytes([0xA1, 0xC8]) in init
+    assert init[0] == 0x00 and init[1] == 0xAE and bytes([0xA8, 63]) in init and bytes([0xA1, 0xC8]) in init
+    assert bytes([0xDA, 0x12]) in init                     # COM pins: alternative, for 64 rows
     assert writes[-1] == b"\x00\xaf"                       # display on after clearing
     writes.clear()
-    img = Bitmap(128, 32)
+    img = Bitmap(128, 64)
     img.load()[0, 0] = 1
     disp.show(img)
-    assert writes[0] == bytes([0x00, 0x21, 0, 127, 0x22, 0, 3])
-    assert writes[1][0] == 0x40 and len(writes[1]) == 513 and writes[1][1] == 0x01
+    assert writes[0] == bytes([0x00, 0x21, 0, 127, 0x22, 0, 7])
+    assert writes[1][0] == 0x40 and len(writes[1]) == 1025 and writes[1][1] == 0x01
     disp.contrast(40)
     assert writes[-1] == bytes([0x00, 0x81, 40])
 
     writes.clear()
-    flipped = d.Display(128, 32, "ssd1306", 1, 0x3C, 2)
+    flipped = d.Display(128, 64, "ssd1306", 1, 0x3C, 2)
     assert flipped.open() and bytes([0xA0, 0xC0]) in writes[0]
-    assert not d.Display(128, 32, "ssd1306", 1, 0x3C, 1).open()   # 90 degrees: not on 128x32
+    assert not d.Display(128, 64, "ssd1306", 1, 0x3C, 1).open()   # 90 degrees: not supported
