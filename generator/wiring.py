@@ -128,12 +128,12 @@ def draw_front():
     text(52, 535, "front panel", 13, "middle", color=MUTED, layer=parts)
     parts[-1] = parts[-1].replace("<text ", "<text transform='rotate(-90 52 535)' ")
 
-    # OLED module, pins on the right edge (common order on 0.91" modules: GND VCC SCL SDA)
+    # OLED module (0.96" 128x64; drawn with its pins on the right edge, common order GND VCC SCL SDA)
     ox0, oy0, ox1, oy1 = 96, 150, 330, 300
     box(ox0, oy0, ox1, oy1, "#1d3a6e", "#0c1d3a")
     box(ox0 + 16, oy0 + 52, ox0 + 166, oy0 + 92, "#05070a", "#333", r=2, sw=1)
-    text(ox0 + 91, oy0 + 77, "128x32", 13, "middle", color="#6fd0ff", mono=True, layer=parts)
-    text(ox0 + 14, oy0 + 24, "OLED 0.91\" SSD1306 I2C", 13, weight="600", color="#ffffff", layer=parts)
+    text(ox0 + 91, oy0 + 77, "128x64", 13, "middle", color="#6fd0ff", mono=True, layer=parts)
+    text(ox0 + 14, oy0 + 24, "OLED 0.96\" SSD1306 I2C", 13, weight="600", color="#ffffff", layer=parts)
     text(ox0 + 14, oy0 + 40, "address 0x3C", 11, color="#c8d6ee", layer=parts)
     text(ox0 + 14, oy1 - 16, "pin order varies: check the silkscreen", 11, color="#c8d6ee", layer=parts)
     oled = {"GND": oy0 + 30, "VCC": oy0 + 60, "SCL": oy0 + 90, "SDA": oy0 + 120}

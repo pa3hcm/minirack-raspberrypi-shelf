@@ -99,7 +99,7 @@ class Display:
             if self.driver != "ssd1306":
                 raise ValueError(f"unknown OLED_DRIVER {self.driver!r} (use ssd1306 or png)")
             if self.rotate not in (0, 2):
-                raise ValueError(f"OLED_ROTATE {self.rotate} not supported on a 128x32 display (use 0 or 2)")
+                raise ValueError(f"OLED_ROTATE {self.rotate} not supported on a {self.size[0]}x{self.size[1]} display (use 0 or 2)")
             self.dev = SSD1306(self.bus, self.address, *self.size, flip=self.rotate == 2)
             self.on = True
             self.contrast_level = None

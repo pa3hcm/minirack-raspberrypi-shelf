@@ -19,7 +19,7 @@ from .collectors.checks import enabled_checks
 from .collectors.docker_status import DockerCollector
 from .collectors.host import HostCollector
 from .display import Display
-from .pages import BASE_PAGES, COLS, PAGES, SIZE, Line, Snapshot, render
+from .pages import BASE_PAGES, COLS, PAGES, ROWS, SIZE, Line, Snapshot, render
 
 log = logging.getLogger("oled-status")
 TICK = 0.1
@@ -181,7 +181,7 @@ class App:
 
     def frame(self, now: float) -> list[Line]:
         if self.toast and now < self.toast[1]:
-            return [Line(""), Line(self.toast[0][:COLS]), Line(""), Line("")]
+            return [Line("")] * (ROWS // 2 - 1) + [Line(self.toast[0][:COLS])]
         self.toast = None
         return PAGES[self.page_name()](self.snapshot)
 

@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Ernest Neijenhuis
 # SPDX-License-Identifier: CC-BY-NC-4.0
-"""Page layouts for the 128x32 OLED: 4 lines of 21 characters per page."""
+"""Page layouts for the 128x64 OLED: 8 lines of 21 characters per page."""
 
 from __future__ import annotations
 
+import textwrap
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -14,8 +15,9 @@ from .collectors.docker_status import DockerStatus
 from .collectors.host import HostStatus
 from .font import CELL_H, CELL_W, WARN, draw_text
 
-SIZE = (128, 32)
+SIZE = (128, 64)
 COLS = SIZE[0] // CELL_W  # 21
+ROWS = SIZE[1] // CELL_H  # 8
 
 
 @dataclass
@@ -86,13 +88,29 @@ def lr(left: str, right: str, cols: int = COLS) -> str:
     return f"{fit(left, room):<{room}} {right}" if room > 0 else fit(right, cols)
 
 
+def bar(used: float | None, total: float | None = 100.0, cols: int = COLS) -> str:
+    """A usage bar across the line: filled blocks, then a dashed track."""
+    if used is None or not total:
+        return ""
+    n = round(cols * min(max(used / total, 0.0), 1.0))
+    return "█" * n + "-" * (cols - n)
+
+
+def listed(items: list[str], room: int = ROWS - 1) -> list[str]:
+    """Up to `room` lines; if there are more, the last line says how many are left out."""
+    if len(items) <= room:
+        return items
+    return items[: room - 1] + [f"+{len(items) - room + 1} more"]
+
+
 # ---------------------------------------------------------------- pages
 
 def page_host(s: Snapshot) -> list[Line]:
     h = s.host
     clock = time.strftime("%H:%M", time.localtime(s.now))
     return [Line(lr(short_host(h.hostname), clock)), Line(h.ip or "no network"), Line(h.model or ""),
-            Line(f"up {fmt_uptime(h.uptime_s)}")]
+            Line(f"up {fmt_uptime(h.uptime_s)}"), Line(h.os_name or "?"), Line(f"kernel {h.kernel or '?'}"),
+            Line(f"docker {s.docker.version or 'n/a'}"), Line(time.strftime("%Y-%m-%d", time.localtime(s.now)))]
 
 
 def page_docker(s: Snapshot) -> list[Line]:
@@ -106,10 +124,7 @@ def page_docker(s: Snapshot) -> list[Line]:
     if not d.problems:
         lines.append(Line("all OK" if d.total else "no containers"))
     else:
-        shown = d.problems if len(d.problems) <= 3 else d.problems[:2]
-        lines += [Line(lr(f"{WARN} {p.name}", p.kind)) for p in shown]
-        if len(d.problems) > 3:
-            lines.append(Line(f"+{len(d.problems) - 2} more"))
+        lines += [Line(t) for t in listed([lr(f"{WARN} {p.name}", p.kind) for p in d.problems])]
     return lines
 
 
@@ -120,19 +135,13 @@ def page_system(s: Snapshot) -> list[Line]:
     load = " ".join(f"{x:.2f}" for x in h.load) if h.load else "?"
     return [
         Line(lr(f"CPU {cpu:>4}", temp)),
+        Line(bar(h.cpu_pct)),
         Line(f"LOAD {load}"),
         Line(lr(f"MEM {fmt_bytes(h.mem_used)}/{fmt_bytes(h.mem_total)}", pct(h.mem_used, h.mem_total))),
+        Line(bar(h.mem_used, h.mem_total)),
         Line(lr(f"DSK {fmt_bytes(h.disk_used)}/{fmt_bytes(h.disk_total)}", pct(h.disk_used, h.disk_total))),
-    ]
-
-
-def page_info(s: Snapshot) -> list[Line]:
-    h = s.host
-    return [
-        Line(h.os_name or "?"),
-        Line(f"kernel {h.kernel or '?'}"),
-        Line(f"docker {s.docker.version or 'n/a'}"),
-        Line(time.strftime("%Y-%m-%d %H:%M", time.localtime(s.now))),
+        Line(bar(h.disk_used, h.disk_total)),
+        Line(f"up {fmt_uptime(h.uptime_s)}"),
     ]
 
 
@@ -141,8 +150,8 @@ def page_dns(s: Snapshot) -> list[Line]:
     if r is None:
         return [Line("DNS ...")]
     lines = [Line(f"DNS {r.server}")]
-    for label, ok, ms, text in r.results[:3]:
-        lines.append(Line(lr(label, f"{ms:.0f}ms") if ok else lr(f"{WARN}{label}", text)))
+    lines += [Line(t) for t in listed([lr(label, f"{ms:.0f}ms") if ok else lr(f"{WARN}{label}", text)
+                                       for label, ok, ms, text in r.results])]
     return lines
 
 
@@ -173,51 +182,46 @@ def page_vpn(s: Snapshot) -> list[Line]:
     r = s.checks.get("vpn")
     if r is None:
         return [Line("VPN ...")]
-    lines = []
+    head, clients = [], []
     if r.openvpn:
         if not r.openvpn_up:
-            lines.append(Line(f"{WARN} OpenVPN DOWN"))
+            head.append(f"{WARN} OpenVPN DOWN")
         else:
             n = len(r.clients)
-            lines.append(Line(lr("OpenVPN", f"{n} client{'s' if n != 1 else ''}")))
-            if r.clients:
-                lines.append(Line(", ".join(r.clients)))
-    for i in r.ifaces:
-        if i.up:
-            lines.append(Line(lr(i.name, f"↓{fmt_rate(i.rx_bps)} ↑{fmt_rate(i.tx_bps)}")))
-        else:
-            lines.append(Line(f"{WARN} {i.name} DOWN"))
-    return lines
+            head.append(lr("OpenVPN", f"{n} client{'s' if n != 1 else ''}"))
+            clients = textwrap.wrap(", ".join(r.clients), COLS)
+    ifaces = [lr(i.name, f"↓{fmt_rate(i.rx_bps)} ↑{fmt_rate(i.tx_bps)}") if i.up else f"{WARN} {i.name} DOWN"
+              for i in r.ifaces]
+    room = ROWS - len(head) - len(ifaces)     # the clients wrap over the lines the interfaces leave
+    if len(clients) > room:
+        clients = clients[:room - 1] + ["..."] if room > 1 else []
+    return [Line(t) for t in head + clients + ifaces]
 
 
 def page_alerts(s: Snapshot) -> list[Line]:
     alerts = s.alerts
     if not alerts:
         return [Line("no alerts")]
-    shown = alerts if len(alerts) <= 4 else alerts[:3]
-    lines = [Line(f"{WARN}{a}") for a in shown]
-    if len(alerts) > 4:
-        lines.append(Line(f"+{len(alerts) - 3} more"))
-    return lines
+    return [Line(t) for t in listed([f"{WARN}{a}" for a in alerts], ROWS)]
 
 
 def _fitted(fn):
-    """Every page returns exactly 4 lines, each cut to the display width."""
+    """Every page returns exactly ROWS lines, each cut to the display width."""
     def page(s: Snapshot) -> list[Line]:
-        return ([Line(fit(line.text)) for line in fn(s)] + [Line("")] * 4)[:4]
+        return ([Line(fit(line.text)) for line in fn(s)] + [Line("")] * ROWS)[:ROWS]
     page.__name__ = fn.__name__
     return page
 
 
 PAGES = {name: _fitted(fn) for name, fn in {
-    "host": page_host, "docker": page_docker, "system": page_system, "info": page_info,
+    "host": page_host, "docker": page_docker, "system": page_system,
     "dns": page_dns, "storage": page_storage, "vpn": page_vpn, "alerts": page_alerts}.items()}
-BASE_PAGES = ["host", "docker", "system", "info"]
+BASE_PAGES = ["host", "docker", "system"]
 
 
 def render(lines: list[Line]) -> Bitmap:
-    """Draw 4 lines into a 1-bit 128x32 image."""
+    """Draw up to ROWS lines into a 1-bit 128x64 image."""
     img = Bitmap(*SIZE)
-    for i, line in enumerate(lines[: SIZE[1] // CELL_H]):
+    for i, line in enumerate(lines[:ROWS]):
         draw_text(img, 0, i * CELL_H, fit(line.text))
     return img

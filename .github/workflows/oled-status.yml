@@ -86,7 +86,7 @@ jobs:
             type=ref,event=pr
           labels: |
             org.opencontainers.image.title=oled-status
-            org.opencontainers.image.description=Raspberry Pi and Docker status on a 128x32 SSD1306 OLED (minirack Pi shelf)
+            org.opencontainers.image.description=Raspberry Pi and Docker status on a 128x64 SSD1306 OLED (minirack Pi shelf)
             org.opencontainers.image.licenses=CC-BY-NC-4.0
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
 
