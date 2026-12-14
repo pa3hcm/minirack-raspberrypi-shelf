@@ -57,9 +57,9 @@ class Config:
     address: int = field(default_factory=lambda: env_int("I2C_ADDR", 0x3C))
     rotate: int = field(default_factory=lambda: env_int("OLED_ROTATE", 2))  # 0..3, x90 degrees
     pages: list[str] = field(default_factory=lambda: [p.strip() for p in os.environ.get("PAGES", "").split(",") if p.strip()])
-    page_s: int = field(default_factory=lambda: env_int("PAGE_SECONDS", 5))
+    page_s: int = field(default_factory=lambda: env_int("PAGE_SECONDS", 10))
     poll_s: int = field(default_factory=lambda: env_int("POLL_SECONDS", 5))
-    timeout_s: int = field(default_factory=lambda: env_int("SCREEN_TIMEOUT", 120))  # 0 = always on
+    timeout_s: int = field(default_factory=lambda: env_int("SCREEN_TIMEOUT", 600))  # 0 = always on
     shift_s: int = field(default_factory=lambda: env_int("SHIFT_SECONDS", 60))
     contrast: int = field(default_factory=lambda: env_int("CONTRAST", 64))
     night_contrast: int = field(default_factory=lambda: env_int("NIGHT_CONTRAST", 1))

@@ -140,7 +140,7 @@ Logs: `docker logs -f oled-status` (the app logs to stdout). Every button press 
 
 ## 4. What it shows
 
-Pages rotate every 5 s. Every Pi shows:
+Pages rotate every 10 s. Every Pi shows:
 
 | Page | Lines |
 |---|---|
@@ -169,13 +169,13 @@ Pages rotate every 5 s. Every Pi shows:
 | Display state | Push | No push |
 |---|---|---|
 | blank | turns on at full brightness, same page | stays blank |
-| dimmed (night hours) | full brightness, same page | next page every 5 s |
-| fully visible | next page | next page every 5 s (`PAGE_SECONDS`) |
+| dimmed (night hours) | full brightness, same page | next page every 10 s |
+| fully visible | next page | next page every 10 s (`PAGE_SECONDS`) |
 
-- **Blanking:** the display blanks 2 minutes (`SCREEN_TIMEOUT`) after the last push or wake-up.
-- **Page time:** after a push, the shown page gets its full 5 s before rotation continues.
+- **Blanking:** the display blanks 10 minutes (`SCREEN_TIMEOUT`) after the last push or wake-up.
+- **Page time:** after a push, the shown page gets its full 10 s before rotation continues.
 - **After blanking at night**, the display comes back dimmed when an alert wakes it, and at full brightness when the button wakes it.
-- **Always on:** holding the button for 1.5 s toggles "always on" ↔ "blank after 2 minutes".
+- **Always on:** holding the button for 1.5 s toggles "always on" ↔ "blank after 10 minutes".
 
 **Burn-in protection:** the display turns off after `SCREEN_TIMEOUT`, moves 1 px every minute, and runs at low contrast (very low at night).
 
@@ -191,9 +191,9 @@ Shared settings go in `docker-compose.yml`, per-Pi checks in a file per Pi in `h
 | `OLED_ROTATE` | 0 | 0–3 × 90°; `2` if the module is mounted upside down |
 | `I2C_BUS`, `I2C_ADDR` | 1, 0x3C | |
 | `PAGES` | shared pages + one per enabled check | order and selection |
-| `PAGE_SECONDS` | 5 | |
+| `PAGE_SECONDS` | 10 | |
 | `POLL_SECONDS` | 5 | how often data is read |
-| `SCREEN_TIMEOUT` | 120 | seconds until the display turns off; `0` = always on |
+| `SCREEN_TIMEOUT` | 600 | seconds until the display turns off; `0` = always on |
 | `CONTRAST`, `NIGHT_CONTRAST` | 64, 1 | 0–255 |
 | `NIGHT_HOURS` | 22-7 | empty = no night mode; uses `TZ` |
 | `SHIFT_SECONDS` | 60 | pixel-shift interval |

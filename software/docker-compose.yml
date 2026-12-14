@@ -28,8 +28,8 @@ services:
       DOCKER_HOST: tcp://127.0.0.1:2375
       TZ: Europe/Amsterdam
       BUTTON_GPIO: 26             # pin 37; empty to disable the button
-      PAGE_SECONDS: 5             # rotate pages without a button press
-      SCREEN_TIMEOUT: 120         # blank 2 minutes after the last press or wake-up
+      PAGE_SECONDS: 10            # rotate pages without a button press
+      SCREEN_TIMEOUT: 600         # blank 10 minutes after the last press or wake-up
       NIGHT_HOURS: "22-7"
 
   # Read-only view of the Docker API: only container list + version, no POST.
