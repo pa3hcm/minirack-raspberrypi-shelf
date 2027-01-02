@@ -9,21 +9,21 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
 | What | Source | Output |
 |---|---|---|
 | Case geometry, laser/print files, assembly, viewer, fit report | [generator/shelf.py](generator/shelf.py) + [generator/viewer_template.html](generator/viewer_template.html) | `laser/`, `print/`, `assembly/` |
-| README pictures of the case (Pi 4 iso at the top with the other three versions small below it; all four fronts in §7, in the version order) | [generator/render_png.py](generator/render_png.py) | `docs/img/shelf_*.png`, `in_rack.png` |
+| README pictures of the case (Pi 4 iso at the top with the other three versions small below it; all four fronts in §4, in the version order) | [generator/render_png.py](generator/render_png.py) | `docs/img/shelf_*.png`, `in_rack.png` |
 | Wiring diagram | [generator/wiring.py](generator/wiring.py) (stdlib only) | `docs/img/wiring.svg` |
 | Input board build drawing | [generator/input_board.py](generator/input_board.py) (stdlib only) | `docs/img/input_board.svg` |
-| Display software | [software/](software/) + [.github/workflows/oled-status.yml](.github/workflows/oled-status.yml) | Docker image `pa3hcm/oled-status` on Docker Hub (arm64 + arm/v7) |
+| Display software | not in this repository: [docker-oled-status](https://github.com/pa3hcm/docker-oled-status) and [k8s-oled-status](https://github.com/pa3hcm/k8s-oled-status) | images `ghcr.io/pa3hcm/docker-oled-status` and `ghcr.io/pa3hcm/k8s-oled-status` |
+| Picture of the display pages | `tools/preview.py` in both projects, put side by side by hand | `docs/img/pages_preview.png` |
 
-- **Never hand-edit generated files.** Regenerate (README §7):
+- **Never hand-edit generated files.** Regenerate (README §4):
   ```bash
   cd generator && .venv/bin/python shelf.py && .venv/bin/python render_png.py ../assembly ../docs/img && python3 wiring.py && python3 input_board.py
   ```
 - **Generator dependencies:** only `manifold3d`, `numpy`, `ezdxf` and the standard library.
-- **Display software:** keep the container small and light on memory (owner). The app uses only the Python standard library at runtime, plus `gpiod` (libgpiod v2) for the button; the image is Alpine + `python3`, `py3-libgpiod`, `tzdata`, with no pip. The SSD1306 is driven directly over `/dev/i2c-N` (`app/display.py`), the Docker API is plain HTTP (`app/collectors/docker_status.py`), and pages draw on `app/bitmap.py`, not Pillow. Pillow is only a dev dependency of `tools/preview.py`.
-- **Container workflow:** [.github/workflows/oled-status.yml](.github/workflows/oled-status.yml) runs the tests, then builds `linux/arm64,linux/arm/v7` and pushes to Docker Hub `pa3hcm/oled-status` (secret `DOCKERHUB_TOKEN`). Actions are pinned to commit SHAs with the version in a comment; check it with actionlint.
+- **Display software:** change it in its own projects, never here (owner). This repository only refers to them (README §3).
 - **Parameters:** builder measurements and preferences go in `DEFAULTS`, each with a CLI flag. Derived values are computed in `Cfg`.
-- **License:** the whole repository is CC BY-NC 4.0 (owner's decision). `LICENSE` holds the official legal code exactly as Creative Commons publishes it; don't edit it, and put the copyright line in README §8 instead. GitHub shows this license as "Other" because it doesn't auto-detect CC BY-NC; that is expected, so don't try to fix it by changing `LICENSE`. Hand-written source files (Python, Dockerfile, compose) start with `SPDX-FileCopyrightText` and `SPDX-License-Identifier: CC-BY-NC-4.0` comments. Don't copy third-party files into the repository unless their license allows it under these terms, and name them in README §8.
-- **Public repository:** this repo is public on GitHub (`pa3hcm/minirack-raspberrypi-shelf`). Never commit secrets (passwords, tokens, keys, `software/host.env`); host-specific `.env` files in `software/hosts/` hold only check settings. Keep host details (versions, services, storage, survey results) out of the repository: the owner considers them private. The fit check expects `../minirack` (github.com/pa3hcm/minirack) checked out next to this repository.
+- **License:** the whole repository is CC BY-NC 4.0 (owner's decision). `LICENSE` holds the official legal code exactly as Creative Commons publishes it; don't edit it, and put the copyright line in README §5 instead. GitHub shows this license as "Other" because it doesn't auto-detect CC BY-NC; that is expected, so don't try to fix it by changing `LICENSE`. Hand-written source files (Python) start with `SPDX-FileCopyrightText` and `SPDX-License-Identifier: CC-BY-NC-4.0` comments. Don't copy third-party files into the repository unless their license allows it under these terms, and name them in README §5.
+- **Public repository:** this repo is public on GitHub (`pa3hcm/minirack-raspberrypi-shelf`). Never commit secrets (passwords, tokens, keys). Keep host details (versions, services, storage, survey results) out of the repository: the owner considers them private. The fit check expects `../minirack` (github.com/pa3hcm/minirack) checked out next to this repository.
 
 ## 2. Hard requirements (from the owner)
 
@@ -39,7 +39,7 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
 | Buttons: TRU COMPONENTS MT250 series, black (display; replaced the blue TC-MT250ABL, owner), TC-MT250ART (red, reset), M7; made for panels up to 2 mm | 7.2 mm hole through a `btn_web` (1.5 mm) web at the front of the holder plate; the switch goes in from the back, its Ø9.5 body in a counterbore `btn_cbore` (11 mm as printed; ≥ 10 mm and ≥ body + 0.6); the nut goes on the front and sits inside the 12 mm panel hole (owner) |
 | Red button resets the Pi | Pi 4: J2 RUN + GND. Pi 5 has no RUN pin: J2 power-button pads (owner agreed) |
 | Pi powered over GPIO from the rack 5 V PSU | input board → pins 2, 4 (5 V), 6, 14 (GND) |
-| 128x32 OLED only | software and holder are 128x32 only |
+| 128x32 OLED only | the holder is 128x32 only, like the display software |
 | 4 mm plywood first, prints only when needed | only the OLED holder is printed: 0.91" modules have no mounting holes |
 | OLED holder is L-shaped and bolted to the floor | upright plate with the module pocket against the panel back; foot bolted through the floor (2 × M2.5); no screws through the front panel. Plate and foot are equally wide (owner's choice) |
 | OLED holder prints without supports | printed standing on its foot (as installed). The pocket, relief and pin-slot ceilings are 45° ramps rising to the front (the rim above the pocket widens towards the top, `HOLDER_RIM` thick at the front); the button holes and counterbores stay round (owner's choice) |
@@ -123,7 +123,7 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
   - SVG with red `#ff0000` 0.1 mm cut lines and a blue do-not-cut sheet outline.
   - DXF R2010 in mm, layer `CUT`.
   - Front-panel lettering: filled outlines, SVG group `engrave` (black fill), DXF layer `ENGRAVE`; not kerf-compensated; turned with its panel when nested. ≥ 0.6 mm from every cut edge and inside the rail opening (checked).
-  - Fonts: Poppins Bold and Italic in `generator/fonts/` with their `OFL.txt` (SIL OFL 1.1, named in README §8; keep the license file with them). Outlines come from the font files via `fontTools` (installed with `ezdxf`). Missing fonts are a FAIL.
+  - Fonts: Poppins Bold and Italic in `generator/fonts/` with their `OFL.txt` (SIL OFL 1.1, named in README §5; keep the license file with them). Outlines come from the font files via `fontTools` (installed with `ezdxf`). Missing fonts are a FAIL.
   - The top line is sized by cap height (`engrave_h`); all labels share one size, set by the ink height of the taller button label (`label_h`, slash included). Button labels are centred between the button hole and the window.
   - Port labels follow the Pi model behind each panel (`pi_std` / `pi_disk` / `pi_nvme`, `PI_PORTS`; the Pi 5 swaps Ethernet and USB 2.0; the 3D Pi uses the same layout). They go `label_gap` below the port opening (owner: port labels below the ports). "USB storage" goes `label_gap` below the disk's USB hole.
   - Frame (owner): `frame_w` lines; vertical just outside the side walls' outer faces (owner: the line stays visible after cutting), `frame_cut` (0.4) outside their slots so they run unbroken from the panel bottom up to the top line's mid-height; horizontal at that height between them, with `frame_gap` around the title and the brand; `frame_stub` of line between each corner and the text. Lines are clipped `frame_cut` from every cut; text keeps ≥ 0.6 mm. Both checked.
@@ -146,7 +146,7 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
   - Also shows the shelf in U3 of the 8U minirack.
 - **Colours in images and the viewer:** the button caps are separate parts in their real colours, `btn_cap_black` (display, left) and `btn_cap_red` (reset, right); thread, nut and body stay metal (`buttons`). Keep them in sync with the bought buttons.
 - **Diagrams:** after every change, look at the rendered SVG. Check for overlapping labels, and that nothing is off the canvas.
-- **Wiring:** the diagram's pin numbers must match `software/` (`BUTTON_GPIO` = 26) and the README.
+- **Wiring:** the diagram's pin numbers must match the default `BUTTON_GPIO` (26) of the display software and the README.
 
 ## 6. Verification checklist
 
@@ -156,8 +156,7 @@ This is a **separate project** from `../minirack`. Never modify anything in `../
    ```bash
    google-chrome --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --screenshot=… file://…/assembly/viewer.html
    ```
-4. Software: `python -m pytest tests` in `software/`.
-5. Update README.md and this file if a decision changed.
+4. Update README.md and this file if a decision changed.
 
 ## 7. Open assumptions (MEASURE)
 

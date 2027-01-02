@@ -10,8 +10,8 @@ the left, and the 5 V input board on the right. Every wire is colour-coded per
 net. Crossing wires get a white halo and no dot; connections have a dot.
 
 Usage: python3 wiring.py [output.svg]
-Standard library only. Pin numbers here must match software/docker-compose.yml
-(BUTTON_GPIO) and the README.
+Standard library only. Pin numbers here must match the default BUTTON_GPIO of
+the display software and the README.
 """
 import os
 import sys
